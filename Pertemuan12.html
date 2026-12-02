@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pemrograman Web I · Pertemuan 12 · Fungsi Waktu PHP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+
+:root{
+  --bg:#0b0d17;--panel:rgba(22,26,48,.78);--panel2:rgba(30,35,64,.7);--line:rgba(140,150,220,.16);
+  --txt:#e8eaf6;--mut:#9aa0c3;--php:#8892bf;--violet:#7c5cff;--blue:#5b7cff;--sql:#f29111;--teal:#16b3c9;
+  --ok:#3ddc97;--bad:#ff5d73;--warn:#ffd166;--r:16px;--mono:'JetBrains Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--txt);font-family:'Plus Jakarta Sans',system-ui,sans-serif;overflow:hidden}
+body{display:flex;flex-direction:column}
+::selection{background:rgba(124,92,255,.45)}
+code,kbd,.mono{font-family:var(--mono)}
+.bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.blob{position:absolute;border-radius:50%;filter:blur(90px);animation:float 18s ease-in-out infinite alternate}
+.b1{width:520px;height:520px;background:#7c5cff;top:-140px;left:-120px;opacity:.32}
+.b2{width:480px;height:480px;background:#f29111;bottom:-180px;right:-100px;animation-delay:-6s;opacity:.18}
+.b3{width:380px;height:380px;background:#16b3c9;top:40%;left:45%;animation-delay:-12s;opacity:.14}
+@keyframes float{0%{transform:translate(0,0) scale(1)}100%{transform:translate(90px,60px) scale(1.15)}}
+.grid{position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:48px 48px;-webkit-mask-image:radial-gradient(ellipse at center,#000 25%,transparent 75%);mask-image:radial-gradient(ellipse at center,#000 25%,transparent 75%);opacity:.45}
+.sym{position:absolute;bottom:0;font-family:var(--mono);color:rgba(168,176,224,.12);font-size:20px;animation:drift linear infinite;white-space:nowrap}
+@keyframes drift{from{transform:translateY(20vh) rotate(0)}to{transform:translateY(-120vh) rotate(20deg)}}
+
+header.top{position:relative;z-index:20;display:flex;align-items:center;gap:14px;padding:10px 20px;border-bottom:1px solid var(--line);background:rgba(11,13,23,.65);backdrop-filter:blur(12px)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px}
+.logo{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,var(--violet),var(--sql));display:grid;place-items:center;font-family:var(--mono);font-size:11px;font-weight:700;box-shadow:0 6px 20px rgba(124,92,255,.35)}
+.top .meta{color:var(--mut);font-size:13px}
+.sp{flex:1}
+.counter{font-family:var(--mono);font-size:13px;color:var(--mut)}
+.stage{position:relative;z-index:2;flex:1;overflow:hidden}
+.slide{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:30px 40px 50px;visibility:hidden;opacity:0;transform:translateX(50px);transition:opacity .45s,transform .6s cubic-bezier(.2,.8,.2,1),visibility 0s .6s}
+.slide.left{transform:translateX(-50px)}
+.slide.active{visibility:visible;opacity:1;transform:none;transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1)}
+.wrap{max-width:1200px;margin:0 auto}
+.a{opacity:0}
+.slide.in .a{animation:rise .75s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*85ms + 100ms)}
+@keyframes rise{from{opacity:0;transform:translateY(26px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.8);opacity:0}60%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.shake{animation:shake .45s}
+
+footer.nav{position:relative;z-index:20;display:flex;align-items:center;gap:14px;padding:10px 20px;border-top:1px solid var(--line);background:rgba(11,13,23,.65);backdrop-filter:blur(12px)}
+.prog{flex:1;height:6px;border-radius:6px;background:rgba(255,255,255,.07);overflow:hidden;cursor:pointer}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--violet),var(--teal),var(--sql));border-radius:6px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.hint{color:var(--mut);font-size:12px}
+.hint kbd{border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-size:11px;background:rgba(255,255,255,.05)}
+
+.btn{font:inherit;font-weight:600;font-size:14px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--txt);padding:9px 16px;border-radius:10px;cursor:pointer;transition:transform .2s,background .2s,box-shadow .2s;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.btn:hover{transform:translateY(-1px);background:rgba(255,255,255,.1)}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.pri{background:linear-gradient(135deg,var(--violet),var(--blue));border-color:transparent;box-shadow:0 6px 22px rgba(124,92,255,.35)}
+.btn.org{background:linear-gradient(135deg,#f29111,#ff6b3d);border-color:transparent;box-shadow:0 6px 22px rgba(242,145,17,.3)}
+.btn.grn{background:linear-gradient(135deg,#21b37a,#3ddc97);border-color:transparent;color:#06150e}
+.btn.red{background:linear-gradient(135deg,#e0405a,#ff5d73);border-color:transparent}
+.btn.sm{padding:6px 11px;font-size:12.5px;border-radius:8px}
+.btn.ghost{background:transparent}
+
+.kicker{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--sql);margin-bottom:10px}
+.kicker::before{content:"";width:22px;height:2px;background:currentColor;border-radius:2px}
+h1{font-size:clamp(40px,6.5vw,84px);line-height:1.02;font-weight:800;letter-spacing:-.03em}
+h2{font-size:clamp(26px,3.4vw,40px);line-height:1.12;font-weight:800;letter-spacing:-.02em;margin-bottom:10px}
+h3{font-size:18px;font-weight:700;margin-bottom:8px}
+.grad{background:linear-gradient(100deg,#b9a8ff 0%,#7c9cff 35%,#4fd1e0 65%,#ffb35c 100%);-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% 100%;animation:shine 8s linear infinite}
+@keyframes shine{to{background-position:200% 0}}
+.lead{font-size:17px;color:var(--mut);line-height:1.65;max-width:820px}
+p{line-height:1.65}
+.mut{color:var(--mut)}
+.small{font-size:13px}
+.hl{color:var(--sql);font-weight:700}
+.ic{font-family:var(--mono);font-size:.88em;background:rgba(124,92,255,.16);border:1px solid rgba(124,92,255,.25);padding:1px 6px;border-radius:6px;color:#cfc4ff}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px;backdrop-filter:blur(8px)}
+.card.tight{padding:14px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.g-sim{display:grid;grid-template-columns:1.35fr 1fr;gap:18px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.col{display:flex;flex-direction:column;gap:12px}
+.mt{margin-top:18px}.mt2{margin-top:10px}.mb{margin-bottom:16px}
+.head{margin-bottom:22px}
+
+/* code */
+.codebox{background:#090b16;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.cb-head{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.025)}
+.dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;background:#ff5f57}.dots i:nth-child(2){background:#febc2e}.dots i:nth-child(3){background:#28c840}
+.cb-head .fn{font-family:var(--mono);font-size:12px;color:var(--mut);flex:1}
+.copy{font:inherit;font-size:11.5px;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--mut);padding:3px 9px;border-radius:6px;cursor:pointer}
+.copy:hover{color:var(--txt)}
+pre{margin:0;padding:14px 16px;overflow:auto;font-family:var(--mono);font-size:12.8px;line-height:1.65;max-height:440px;color:#d7dbf5;tab-size:4}
+pre.short{max-height:280px}
+pre code{font-family:inherit;white-space:pre}
+.token.comment,.token.prolog{color:#6a7199;font-style:italic}
+.token.keyword,.token.important{color:#c792ea}
+.token.string,.token.attr-value{color:#c3e88d}
+.token.variable{color:#82aaff}
+.token.function{color:#ffcb6b}
+.token.number,.token.boolean,.token.constant{color:#f78c6c}
+.token.operator,.token.punctuation{color:#89ddff}
+.token.tag{color:#f07178}
+.token.attr-name{color:#ffcb6b}
+.token.delimiter{color:#ff7a90;font-weight:700}
+.token.class-name{color:#ffcb6b}
+.caret::after{content:"▋";color:var(--sql);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* tabs */
+.tabs{display:inline-flex;flex-wrap:wrap;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;margin-bottom:12px}
+.tabs button{font:inherit;font-size:13px;font-weight:600;color:var(--mut);background:transparent;border:0;padding:7px 13px;border-radius:9px;cursor:pointer;transition:.25s}
+.tabs button.on{background:linear-gradient(135deg,var(--violet),var(--blue));color:#fff;box-shadow:0 4px 14px rgba(124,92,255,.35)}
+.pane{display:none}.pane.on{display:block;animation:fadeUp .4s}
+
+/* forms */
+label.lb{display:block;font-size:12px;font-weight:600;color:var(--mut);margin:0 0 5px;letter-spacing:.03em}
+input.in,select.in,textarea.in{width:100%;font:inherit;font-size:14px;color:var(--txt);background:rgba(5,6,13,.6);border:1px solid var(--line);border-radius:10px;padding:9px 12px;outline:none;transition:border .2s,box-shadow .2s}
+input.in:focus,select.in:focus,textarea.in:focus{border-color:var(--violet);box-shadow:0 0 0 3px rgba(124,92,255,.22)}
+select.in option{background:#151829}
+textarea.in{font-family:var(--mono);font-size:13px;resize:vertical;min-height:110px;line-height:1.6}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* tables */
+.tblwrap{overflow-x:auto;border-radius:12px;border:1px solid var(--line)}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.tbl th{text-align:left;color:var(--mut);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.07em;padding:9px 11px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.03);white-space:nowrap}
+.tbl td{padding:9px 11px;border-bottom:1px solid rgba(255,255,255,.05);white-space:nowrap}
+.tbl tr:last-child td{border-bottom:0}
+.flashG{animation:flashG 1.8s}
+@keyframes flashG{0%,30%{background:rgba(61,220,151,.3)}100%{background:transparent}}
+.flashY{animation:flashY 1.8s}
+@keyframes flashY{0%,30%{background:rgba(255,209,102,.32)}100%{background:transparent}}
+
+/* console */
+.console{background:#05060d;border:1px solid var(--line);border-radius:12px;font-family:var(--mono);font-size:12.3px;line-height:1.6;padding:12px 14px;overflow:auto}
+.console .ln{animation:fadeUp .3s both;white-space:pre-wrap;word-break:break-word}
+.c-req{color:#82aaff}.c-php{color:#c792ea}.c-sql{color:#ffb35c}.c-ok{color:var(--ok)}.c-err{color:var(--bad)}.c-mut{color:#5d6390}.c-warn{color:var(--warn)}
+.res-err{color:var(--bad);font-family:var(--mono);font-size:13px;padding:10px 12px;border:1px solid rgba(255,93,115,.35);background:rgba(255,93,115,.08);border-radius:10px;animation:fadeUp .3s}
+.res-ok{color:var(--ok);font-family:var(--mono);font-size:13px;padding:10px 12px;border:1px solid rgba(61,220,151,.3);background:rgba(61,220,151,.07);border-radius:10px;animation:fadeUp .3s}
+.res-mut{color:var(--mut);font-family:var(--mono);font-size:12px;padding:8px 2px}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(124,92,255,.18);color:#cfc4ff;border:1px solid rgba(124,92,255,.3)}
+.badge.o{background:rgba(242,145,17,.15);color:#ffc47a;border-color:rgba(242,145,17,.35)}
+.badge.g{background:rgba(61,220,151,.13);color:#8ff0c4;border-color:rgba(61,220,151,.3)}
+.badge.r{background:rgba(255,93,115,.13);color:#ff9aaa;border-color:rgba(255,93,115,.3)}
+.badge.t{background:rgba(22,179,201,.14);color:#86e6f2;border-color:rgba(22,179,201,.32)}
+.note{border-left:3px solid var(--sql);background:rgba(242,145,17,.07);padding:11px 14px;border-radius:0 10px 10px 0;font-size:13.5px;line-height:1.6;color:#e6d9c6}
+.note.v{border-color:var(--violet);background:rgba(124,92,255,.08);color:#d9d3fa}
+.note.r{border-color:var(--bad);background:rgba(255,93,115,.08);color:#f5d0d6}
+.note.g{border-color:var(--ok);background:rgba(61,220,151,.07);color:#cdeedd}
+
+/* cover */
+.cover{min-height:100%;display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:30px}
+.pill{display:inline-flex;gap:8px;align-items:center;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);font-size:13px;color:var(--mut);margin-bottom:22px}
+.pill b{color:var(--txt)}
+.live{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(61,220,151,.6);animation:ping 1.8s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 10px rgba(61,220,151,0)}100%{box-shadow:0 0 0 0 rgba(61,220,151,0)}}
+.term{margin-top:26px;background:#05060d;border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-family:var(--mono);font-size:13.5px;min-height:52px;color:#c3e88d;max-width:640px}
+.term .pr{color:var(--violet)}
+.cover-art svg{width:100%;height:auto;filter:drop-shadow(0 30px 60px rgba(0,0,0,.4))}
+.flowline{stroke-dasharray:6 8;animation:dash 1.2s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-28}}
+.bob{animation:bob 4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.bob2{animation-delay:-1.3s}.bob3{animation-delay:-2.6s}
+@keyframes bob{50%{transform:translateY(-10px)}}
+
+.lect{display:flex;align-items:center;gap:12px;margin-top:22px;padding:10px 16px 10px 10px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.04);width:fit-content;max-width:100%}
+.lect .lav{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-weight:800;background:linear-gradient(135deg,var(--violet),var(--sql))}
+.lect b{display:block;font-size:15px}.lect span{font-size:12.5px;color:var(--mut)}
+/* objectives */
+.obj{display:flex;gap:14px;align-items:flex-start}
+.obj .n{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-family:var(--mono);background:linear-gradient(135deg,rgba(124,92,255,.35),rgba(22,179,201,.25));border:1px solid var(--line)}
+.agenda{display:flex;flex-wrap:wrap;gap:10px}
+.chip{font:inherit;font-size:13px;font-weight:600;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--txt);cursor:pointer;transition:.25s}
+.chip:hover{background:rgba(124,92,255,.2);border-color:rgba(124,92,255,.5);transform:translateY(-2px)}
+.chip .k{color:var(--sql);font-family:var(--mono);margin-right:6px}
+
+/* flow */
+.flowsvg{width:100%;height:auto}
+.node rect{fill:rgba(22,26,48,.95);stroke:rgba(140,150,220,.35);stroke-width:1.5}
+.node text{fill:var(--txt);font-family:'Plus Jakarta Sans';font-weight:700}
+.node .sub{fill:var(--mut);font-size:12px;font-weight:500}
+.node{transform-box:fill-box;transform-origin:center;transition:filter .3s}
+.node.pulse{animation:npulse .8s ease}
+.node.on rect{stroke:var(--sql);stroke-width:2.5}
+@keyframes npulse{40%{transform:scale(1.08)}}
+.fpath{fill:none;stroke:rgba(140,150,220,.25);stroke-width:2;stroke-dasharray:5 7}
+.fpath.lit{stroke:var(--sql);stroke-width:3;stroke-dasharray:none;filter:drop-shadow(0 0 6px rgba(242,145,17,.7))}
+.steps{list-style:none;display:flex;flex-direction:column;gap:6px;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:10px;font-size:13.5px;color:var(--mut);transition:.3s;border:1px solid transparent}
+.steps li::before{content:counter(s);flex:none;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:11px;font-weight:800;background:rgba(255,255,255,.06);font-family:var(--mono)}
+.steps li.on{color:var(--txt);background:rgba(242,145,17,.1);border-color:rgba(242,145,17,.35)}
+.steps li.on::before{background:var(--sql);color:#1a0f00}
+.steps li.done{color:#c9cdea}
+.steps li.done::before{background:rgba(61,220,151,.25);color:var(--ok)}
+.caption{min-height:48px;padding:12px 16px;border-radius:12px;background:rgba(5,6,13,.6);border:1px solid var(--line);font-family:var(--mono);font-size:13.5px;color:var(--warn)}
+
+/* flip cards */
+.flip{perspective:1100px;cursor:pointer;height:270px}
+.flip-in{position:relative;width:100%;height:100%;transition:transform .8s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.flip.on .flip-in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:var(--r);border:1px solid var(--line);padding:20px;display:flex;flex-direction:column;background:var(--panel)}
+.face.front{align-items:flex-start;justify-content:space-between;overflow:hidden}
+.face.front .big{font-size:96px;font-weight:800;line-height:.9;letter-spacing:-.05em}
+.face.back{transform:rotateY(180deg);gap:8px;font-size:13.5px}
+.face.back .kv{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed var(--line);padding:5px 0}
+.face.back .kv span:first-child{color:var(--mut)}
+.face .glow{position:absolute;width:180px;height:180px;border-radius:50%;filter:blur(50px);opacity:.45;right:-50px;top:-50px}
+.tap{font-size:12px;color:var(--mut)}
+
+/* tree */
+.tree{font-family:var(--mono);font-size:14px;line-height:2}
+.tree .it{display:flex;align-items:center;gap:8px;padding:2px 10px;border-radius:8px;cursor:pointer;transition:.2s}
+.tree .it:hover,.tree .it.on{background:rgba(124,92,255,.16)}
+.tree .ind{color:#4d5385}
+.xsteps{display:flex;flex-direction:column;gap:12px}
+.xs{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
+.xs .n{flex:none;width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--sql),#ff6b3d);display:grid;place-items:center;font-weight:800;font-size:13px;color:#1a0f00}
+
+/* schema */
+.schema{border-radius:14px;overflow:hidden;border:1px solid rgba(242,145,17,.4);background:rgba(10,12,24,.9)}
+.schema .sh{padding:10px 14px;background:linear-gradient(90deg,rgba(242,145,17,.3),rgba(242,145,17,.08));font-weight:800;font-family:var(--mono);display:flex;gap:8px;align-items:center}
+.schema .sc{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;border-top:1px solid rgba(255,255,255,.05);font-family:var(--mono);font-size:13px;cursor:pointer;transition:.2s}
+.schema .sc:hover,.schema .sc.on{background:rgba(242,145,17,.1)}
+.schema .sc .t{color:var(--mut);font-size:12px}
+
+/* connection */
+.consvg{width:100%;height:150px}
+#conLine{stroke:rgba(140,150,220,.35);stroke-width:3;stroke-dasharray:8 8;fill:none;transition:stroke .3s}
+.consvg.ok #conLine{stroke:var(--ok);animation:dash .8s linear infinite;filter:drop-shadow(0 0 6px rgba(61,220,151,.8))}
+.consvg.fail #conLine{stroke:var(--bad)}
+.consvg .xmark{opacity:0;transition:opacity .3s}
+.consvg.fail .xmark{opacity:1}
+.consvg .okmark{opacity:0;transition:opacity .3s}
+.consvg.ok .okmark{opacity:1}
+.outbox{min-height:60px;background:#fff;color:#111;border-radius:10px;padding:12px 14px;font-family:'Times New Roman',serif;font-size:15px;border:1px solid #ccc}
+.outbox .fatal{color:#b00;font-weight:700}
+
+/* cheat */
+.switch{display:inline-flex;align-items:center;gap:10px;cursor:pointer;user-select:none;font-weight:600;font-size:14px}
+.switch .tr{width:52px;height:28px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid var(--line);position:relative;transition:.3s}
+.switch .tr::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.35s cubic-bezier(.2,.8,.2,1)}
+.switch.on .tr{background:linear-gradient(135deg,var(--violet),var(--blue))}
+.switch.on .tr::after{left:27px}
+.fnc{display:inline-block;font-family:var(--mono);font-size:13px;color:#ffcb6b}
+.fnc.flipx{animation:flipx .5s both}
+@keyframes flipx{0%{transform:rotateX(90deg);opacity:0}100%{transform:none;opacity:1}}
+
+/* demo */
+.vars{font-family:var(--mono);font-size:12.5px;background:#05060d;border:1px solid var(--line);border-radius:10px;padding:10px 12px;line-height:1.7;min-height:60px;white-space:pre-wrap;word-break:break-word}
+.vars .k{color:#c3e88d}.vars .v{color:#ffcb6b}.vars .p{color:#89ddff}
+.inj{color:#fff;background:rgba(255,93,115,.45);border-radius:3px;padding:0 2px}
+.val{color:#1a0f00;background:#ffcb6b;border-radius:3px;padding:0 2px}
+.dbicon{display:inline-flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;border:1px solid rgba(242,145,17,.35);background:rgba(242,145,17,.08);font-weight:700;font-size:13px}
+.dbicon.bump{animation:pop .5s}
+.flyer{position:fixed;z-index:200;pointer-events:none;padding:6px 10px;border-radius:8px;background:linear-gradient(135deg,var(--sql),#ff6b3d);color:#1a0f00;font-family:var(--mono);font-size:12px;font-weight:700;box-shadow:0 8px 24px rgba(242,145,17,.5)}
+
+/* stepper */
+.rs tr.cur td{background:rgba(242,145,17,.18)}
+.rs tr.cur td:first-child{box-shadow:inset 3px 0 0 var(--sql)}
+.rs tr.done td{opacity:.45}
+.htmlout{background:#fff;color:#111;border-radius:10px;padding:10px;font-family:Arial,sans-serif;font-size:13px;min-height:80px;overflow-x:auto}
+.htmlout table{border-collapse:collapse;width:100%}
+.htmlout th,.htmlout td{border:1px solid #999;padding:4px 7px;text-align:left;white-space:nowrap}
+.htmlout th{background:#eee}
+.htmlout tr.new{animation:fadeUp .5s}
+.htmlout a{color:#0645ad}
+
+/* delete list */
+.dl{display:flex;flex-direction:column;gap:8px}
+.di{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line);transition:all .55s cubic-bezier(.6,0,.3,1);max-height:80px;overflow:hidden}
+.di .av{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:13px;background:linear-gradient(135deg,rgba(124,92,255,.5),rgba(22,179,201,.4))}
+.di .inf{flex:1;min-width:0}
+.di .inf b{display:block;font-size:14px}
+.di .inf span{font-size:12px;color:var(--mut);font-family:var(--mono)}
+.di.gone{transform:translateX(60px) scale(.9);opacity:0;max-height:0;padding-top:0;padding-bottom:0;margin-top:-8px;border-color:var(--bad);background:rgba(255,93,115,.2)}
+
+/* browser mock */
+.bw{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#f4f5fa;color:#1d2033;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.bw-bar{display:flex;align-items:center;gap:10px;padding:9px 12px;background:#1b1f36;border-bottom:1px solid var(--line)}
+.bw-url{flex:1;background:#0c0e1c;border-radius:8px;padding:6px 12px;font-family:var(--mono);font-size:12px;color:#aab;display:flex;gap:6px;align-items:center;overflow:hidden;white-space:nowrap}
+.bw-url .lock{color:var(--ok)}
+.bw-body{padding:18px;min-height:380px;max-height:520px;overflow:auto;position:relative}
+.bw-body h4{font-size:18px;font-weight:800;margin-bottom:4px}
+.bw .btn{color:#fff}
+.bw .tbl th{color:#5b6080;background:#e9ebf5;border-color:#d8dbea}
+.bw .tbl td{border-color:#e3e5f0}
+.bw .tblwrap{border-color:#d8dbea;background:#fff}
+.bw input.in,.bw select.in{background:#fff;color:#1d2033;border-color:#cfd3e6}
+.bw label.lb{color:#5b6080}
+.bw .alert{padding:9px 12px;border-radius:9px;font-size:13px;margin-bottom:12px;animation:fadeUp .4s}
+.bw .alert.ok{background:#dcf7ea;color:#0d6b43;border:1px solid #a9e8cb}
+.bw .alert.err{background:#ffe1e6;color:#9b1530;border:1px solid #f6b3c0}
+.lnk{font:inherit;font-size:12.5px;font-weight:700;border:0;background:none;cursor:pointer;padding:3px 6px;border-radius:6px}
+.lnk.e{color:#3b5bdb}.lnk.d{color:#d6334f}
+.lnk:hover{background:rgba(0,0,0,.06)}
+.loading{position:absolute;inset:0;background:rgba(244,245,250,.75);display:grid;place-items:center;font-family:var(--mono);font-size:12px;color:#556;opacity:0;pointer-events:none;transition:opacity .2s}
+.loading.on{opacity:1}
+.spin{width:26px;height:26px;border:3px solid #ccd;border-top-color:var(--violet);border-radius:50%;animation:sp .7s linear infinite;margin:0 auto 8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* bind game */
+.bg-item{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid var(--line);flex-wrap:wrap;transition:.3s}
+.bg-item code{flex:1;min-width:180px;font-size:13px}
+.tbtn{font:inherit;font-family:var(--mono);font-weight:700;width:36px;height:34px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--txt);cursor:pointer;transition:.2s}
+.tbtn.on{background:linear-gradient(135deg,var(--violet),var(--blue));border-color:transparent;transform:scale(1.06)}
+.bg-item.right{border-color:rgba(61,220,151,.5);background:rgba(61,220,151,.07)}
+.bg-item.wrong{border-color:rgba(255,93,115,.5);background:rgba(255,93,115,.07)}
+.bg-item .why{width:100%;font-size:12.5px;color:var(--mut);display:none}
+.bg-item.right .why,.bg-item.wrong .why{display:block;animation:fadeUp .3s}
+.typestr{font-family:var(--mono);font-size:28px;font-weight:800;letter-spacing:.2em;color:var(--sql);min-height:40px}
+.typestr span{display:inline-block;animation:pop .35s}
+
+/* login sim */
+.qbox{font-family:var(--mono);font-size:13px;line-height:1.7;background:#05060d;border:1px solid var(--line);border-radius:10px;padding:12px 14px;word-break:break-all;min-height:70px}
+.qbox .kw{color:#c792ea}
+
+/* quiz */
+.qz{display:flex;flex-direction:column;gap:14px}
+.qq{padding:18px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+.qq .qt{font-weight:700;margin-bottom:12px;line-height:1.5}
+.qo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.qo button{font:inherit;text-align:left;font-size:13.5px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--txt);cursor:pointer;transition:.2s}
+.qo button:hover:not(:disabled){background:rgba(124,92,255,.15);border-color:rgba(124,92,255,.45)}
+.qo button.right{background:rgba(61,220,151,.15);border-color:var(--ok);animation:pop .4s}
+.qo button.wrong{background:rgba(255,93,115,.15);border-color:var(--bad);animation:shake .4s}
+.qo button:disabled{cursor:default}
+.qx{display:none;margin-top:10px;font-size:13px;color:var(--mut);line-height:1.6}
+.qq.done .qx{display:block;animation:fadeUp .3s}
+.score{font-size:54px;font-weight:800;font-family:var(--mono)}
+.ring{width:150px;height:150px}
+
+/* misc */
+.check{display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer;font-size:14px}
+.check input{margin-top:3px;accent-color:var(--violet);width:16px;height:16px}
+.toc{position:fixed;top:0;right:0;bottom:0;width:340px;max-width:88vw;z-index:100;background:rgba(14,16,30,.97);border-left:1px solid var(--line);transform:translateX(100%);transition:transform .45s cubic-bezier(.2,.8,.2,1);padding:20px;overflow-y:auto;backdrop-filter:blur(14px)}
+.toc.on{transform:none}
+.toc button{display:flex;gap:12px;width:100%;text-align:left;font:inherit;font-size:14px;padding:10px 12px;border-radius:10px;border:0;background:transparent;color:var(--mut);cursor:pointer}
+.toc button:hover{background:rgba(255,255,255,.05);color:var(--txt)}
+.toc button.on{background:rgba(124,92,255,.18);color:var(--txt)}
+.toc button .no{font-family:var(--mono);color:var(--sql);width:24px;flex:none}
+.scrim{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:.3s}
+.scrim.on{opacity:1;pointer-events:auto}
+.modal-bg{position:fixed;inset:0;z-index:300;background:rgba(5,6,13,.65);display:none;place-items:center;backdrop-filter:blur(4px)}
+.modal-bg.on{display:grid}
+.modal{width:min(420px,90vw);background:#161a31;border:1px solid var(--line);border-radius:16px;padding:22px;animation:pop .35s}
+.modal .mt-ic{font-size:30px;margin-bottom:8px}
+.toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%) translateY(20px);z-index:400;padding:10px 18px;border-radius:12px;background:#1d2240;border:1px solid var(--line);font-size:14px;opacity:0;transition:.35s;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.sumc{padding:18px;border-radius:14px;border:1px solid var(--line);background:var(--panel);position:relative;overflow:hidden}
+.sumc .L{font-size:44px;font-weight:800;line-height:1}
+.sumc .glow{position:absolute;width:140px;height:140px;border-radius:50%;filter:blur(45px);opacity:.35;right:-40px;bottom:-40px}
+.exch{display:flex;flex-wrap:wrap;gap:6px}
+.exch button{font:inherit;font-family:var(--mono);font-size:11.5px;padding:5px 9px;border-radius:7px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:#c9cdea;cursor:pointer}
+.exch button:hover{background:rgba(242,145,17,.15);border-color:rgba(242,145,17,.4)}
+
+@media (max-width:980px){
+  .g2,.g3,.g-sim,.cover{grid-template-columns:1fr}
+  .g4{grid-template-columns:1fr 1fr}
+  .slide{padding:22px 16px 40px}
+  .top .meta,.hint{display:none}
+  .qo{grid-template-columns:1fr}
+  .cover-art{order:-1;max-width:460px}
+}
+@media (max-width:560px){.g4,.fgrid{grid-template-columns:1fr}.face.front .big{font-size:72px}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+.lect{display:flex;align-items:center;gap:12px;margin-top:22px;padding:10px 16px 10px 10px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.04);width:fit-content;max-width:100%}
+.lect .lav{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-weight:800;background:linear-gradient(135deg,var(--violet),var(--sql))}
+.lect b{display:block;font-size:15px}.lect span{font-size:12.5px;color:var(--mut)}
+.ex{display:grid;grid-template-columns:1.15fr 1fr;gap:14px;align-items:stretch}
+.outw{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#fff;color:#1d2033;display:flex;flex-direction:column}
+.outw .oh{background:#1b1f36;color:#aab;font-family:var(--mono);font-size:11.5px;padding:7px 12px;display:flex;justify-content:space-between}
+.outw .ob{padding:12px 14px;font-family:var(--mono);font-size:13px;line-height:1.75;white-space:pre-wrap;word-break:break-word;flex:1}
+.outw .ob .c{color:#8a8fa8}
+.live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#3ddc97;margin-right:5px;animation:ping 1.6s infinite}
+.bigclock{font-family:var(--mono);font-size:clamp(34px,5vw,64px);font-weight:800;letter-spacing:.02em;line-height:1}
+.ts{font-family:var(--mono);font-size:clamp(28px,4.4vw,54px);font-weight:800;color:#ffd27a;letter-spacing:.06em}
+.ts span{display:inline-block;transition:transform .25s}
+.ts span.tick{animation:tick .35s}
+@keyframes tick{0%{transform:translateY(-8px);color:#fff}100%{transform:none}}
+.chipf{font:inherit;font-family:var(--mono);font-size:12px;padding:6px 9px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--txt);cursor:pointer;transition:.2s;text-align:left}
+.chipf b{color:#ffd27a;margin-right:5px}.chipf span{color:var(--mut);font-family:'Plus Jakarta Sans';font-size:11px}
+.chipf:hover{border-color:rgba(124,92,255,.6);background:rgba(124,92,255,.15);transform:translateY(-1px)}
+.fgrp{margin-bottom:10px}.fgrp .t{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--sql);margin-bottom:5px}
+.fgrp .w{display:flex;flex-wrap:wrap;gap:5px}
+.result{font-family:var(--mono);font-size:22px;font-weight:700;padding:14px 16px;border-radius:12px;background:#fff;color:#1d2033;min-height:58px;word-break:break-word;animation:fadeUp .3s}
+.cal{width:100%;border-collapse:separate;border-spacing:5px}
+.cal th{font-size:12px;color:var(--mut);font-weight:700;padding:4px}
+.cal td{height:48px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid var(--line);text-align:center;font-family:var(--mono);font-weight:700;font-size:15px;animation:pop .35s both}
+.cal td.we{color:#ff8a9b}.cal td.td{background:linear-gradient(135deg,var(--violet),var(--blue));color:#fff;border-color:transparent;box-shadow:0 6px 18px rgba(124,92,255,.45)}
+.cal td.e{background:transparent;border-color:transparent}
+.wclock{padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--panel);text-align:center;position:relative;overflow:hidden}
+.wclock .cty{font-weight:700;font-size:13.5px}.wclock .tm{font-family:var(--mono);font-size:26px;font-weight:800;margin:4px 0}.wclock .z{font-size:11.5px;color:var(--mut);font-family:var(--mono)}
+.wclock .bar{position:absolute;left:0;bottom:0;height:4px;background:linear-gradient(90deg,#ffb020,#7c5cff)}
+.wclock.night{background:rgba(20,24,52,.9)}.wclock .ic{font-size:20px}
+.tline{position:relative;height:70px;margin:10px 0}
+.tline .ax{position:absolute;left:0;right:0;top:34px;height:3px;background:linear-gradient(90deg,#5b7cff,#ffb020,#ff5d73)}
+.tline .pt{position:absolute;top:18px;transform:translateX(-50%);text-align:center;font-family:var(--mono);font-size:11px}
+.tline .pt i{display:block;width:13px;height:13px;border-radius:50%;margin:10px auto 6px;background:#fff;box-shadow:0 0 0 4px rgba(124,92,255,.4)}
+.cd{display:flex;gap:10px;flex-wrap:wrap}
+.cd div{min-width:84px;padding:12px 10px;border-radius:14px;background:linear-gradient(180deg,#1d2240,#11142a);border:1px solid var(--line);text-align:center}
+.cd b{display:block;font-family:var(--mono);font-size:38px;line-height:1.1}.cd span{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
+.feed{display:flex;flex-direction:column;gap:8px}
+.post{display:flex;gap:10px;padding:10px 12px;border-radius:12px;background:#fff;color:#1d2033;animation:fadeUp .4s}
+.post .av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;flex:none}
+.post small{color:#7a7f99;font-size:12px}
+.stbadge{display:inline-block;padding:8px 14px;border-radius:10px;font-weight:800;font-size:16px;animation:pop .4s}
+.zone{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.zone div{padding:12px;border-radius:12px;text-align:center;border:1px solid var(--line)}
+.zone b{display:block;font-size:20px;font-family:var(--mono)}
+.mini{font-size:12px;color:var(--mut)}
+.tblx td,.tblx th{padding:7px 9px;font-size:12.8px}
+.tblx td:first-child{font-family:var(--mono);color:#ffd27a;font-weight:700}
+.pit{padding:12px 14px;border-radius:12px;border:1px solid rgba(255,93,115,.35);background:rgba(255,93,115,.06)}
+.pit b{color:#ff9aaa}.pit .ok{color:#3ddc97}
+@media (max-width:980px){.ex{grid-template-columns:1fr}.zone{grid-template-columns:1fr}}
+@media print{
+  @page{size:A4 landscape;margin:0}
+  html,body{height:auto!important;overflow:visible!important;background:#0b0d17!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{display:block}
+  header.top,footer.nav,.toc,.scrim,.toast,.bg,.modal-bg,.noprint{display:none!important}
+  .stage{overflow:visible!important}
+  .slide{position:relative!important;inset:auto!important;visibility:visible!important;opacity:1!important;transform:none!important;overflow:visible!important;break-after:page;page-break-after:always;padding:26px 34px!important;min-height:100vh;background:radial-gradient(ellipse at top left,rgba(124,92,255,.18),transparent 55%),#0b0d17}
+  .a{opacity:1!important;animation:none!important}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .card,.codebox,.outw,.ex,.qq{break-inside:avoid}
+  .caret::after{display:none}
+  pre{max-height:none!important;overflow:visible!important}
+  .pfoot{display:flex!important}
+  .pane{display:block!important;margin-bottom:14px}
+  .slide{min-height:0}
+}
+.pfoot{display:none;justify-content:space-between;margin-top:14px;font-size:11px;color:var(--mut);border-top:1px solid var(--line);padding-top:6px}
+</style>
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-markup.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-clike.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-markup-templating.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-php.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-sql.min.js"></script>
+</head>
+<body>
+<div class="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="grid"></div><div id="syms"></div></div>
+<header class="top">
+  <div class="brand"><div class="logo">⏱</div><span>Pemrograman Web I</span></div>
+  <span class="meta">Pertemuan 12 · Fungsi Waktu PHP · Teknik Informatika UMA</span>
+  <div class="sp"></div><span class="counter" id="counter"></span>
+  <button class="btn sm" id="tocBtn">☰ Daftar Materi</button>
+</header>
+<main class="stage" id="stage">
+
+<!-- 1 COVER -->
+<section class="slide" id="s-cover" data-title="Pembuka">
+  <div class="wrap cover">
+    <div>
+      <div class="pill a"><span class="live"></span><b>Pertemuan 12</b> · Pemrograman Web I</div>
+      <h1 class="a">Fungsi <span class="grad">Waktu</span> PHP</h1>
+      <h2 class="a" style="font-weight:600;color:var(--mut);margin-top:12px">Memanipulasi <span style="color:var(--txt)">Tanggal &amp; Waktu</span>: dari <span class="ic">time()</span> sampai <span class="ic">DateTime</span></h2>
+      <p class="lead a" style="margin-top:14px">Hampir setiap aplikasi web butuh waktu: tanggal posting, absensi, batas pengumpulan tugas, umur, jadwal, hitung mundur. Semua contoh di sini menampilkan <b>kode PHP beserta hasilnya</b> secara langsung.</p>
+      <div class="term a"><span class="pr">php&gt; </span><span id="typer"></span><span class="caret"></span></div>
+      <div class="lect a"><div class="lav">RM</div><div><b>Rizki Muliono, S.Kom, M.Kom</b><span>Teknik Informatika · Universitas Medan Area</span></div></div>
+      <div class="row a mt noprint"><button class="btn pri" data-go="1">Mulai Belajar →</button><button class="btn" data-go="s-fmt">Langsung ke Format Builder</button></div>
+    </div>
+    <div class="cover-art a">
+      <svg viewBox="0 0 440 440" xmlns="http://www.w3.org/2000/svg" id="cvClock">
+        <defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#f29111"/></linearGradient></defs>
+        <circle cx="220" cy="220" r="190" fill="#11142a" stroke="url(#cg)" stroke-width="6"/>
+        <circle cx="220" cy="220" r="170" fill="none" stroke="rgba(140,150,220,.15)" stroke-width="1" stroke-dasharray="2 8"/>
+        <g id="ticks"></g>
+        <line id="hH" x1="220" y1="220" x2="220" y2="120" stroke="#e8eaf6" stroke-width="9" stroke-linecap="round"/>
+        <line id="hM" x1="220" y1="220" x2="220" y2="80" stroke="#a8b0e0" stroke-width="6" stroke-linecap="round"/>
+        <line id="hS" x1="220" y1="240" x2="220" y2="60" stroke="#f29111" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="220" cy="220" r="9" fill="#f29111"/>
+        <text x="220" y="300" text-anchor="middle" fill="#9aa0c3" font-family="JetBrains Mono" font-size="15" id="cvTxt"></text>
+        <text x="220" y="160" text-anchor="middle" fill="#cfc4ff" font-family="JetBrains Mono" font-size="13">date('H:i:s')</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- 2 GOAL -->
+<section class="slide" id="s-goal" data-title="Tujuan & Peta Materi">
+  <div class="wrap">
+    <div class="head"><div class="kicker a">Capaian Pembelajaran</div><h2 class="a">Setelah pertemuan ini, Anda mampu…</h2></div>
+    <div class="g2">
+      <div class="col">
+        <div class="card obj a"><div class="n">1</div><div><h3>Memahami Unix timestamp &amp; zona waktu</h3><p class="mut small">Cara PHP "menghitung" waktu dan mengatur <span class="ic">Asia/Jakarta</span>.</p></div></div>
+        <div class="card obj a"><div class="n">2</div><div><h3>Memformat tanggal dengan <span class="ic">date()</span></h3><p class="mut small">Karakter format, termasuk format tanggal Indonesia.</p></div></div>
+        <div class="card obj a"><div class="n">3</div><div><h3>Memanipulasi waktu</h3><p class="mut small"><span class="ic">strtotime()</span>, <span class="ic">mktime()</span>, <span class="ic">DateTime</span>, <span class="ic">DateInterval</span>, menghitung selisih.</p></div></div>
+        <div class="card obj a"><div class="n">4</div><div><h3>Menerapkan pada studi kasus nyata</h3><p class="mut small">Kalender, absensi, "x menit yang lalu", countdown, integrasi MySQL.</p></div></div>
+      </div>
+      <div class="card a"><h3>🗺️ Peta Materi <span class="mut small" style="font-weight:500">(klik untuk lompat)</span></h3><div class="agenda mt2" id="agenda"></div>
+        <div class="note v mt">💡 Setiap contoh memiliki panel <b>Output</b> yang dihitung langsung, persis seperti yang akan ditampilkan PHP di browser (zona waktu <b>Asia/Jakarta</b>).</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 TIMESTAMP -->
+<section class="slide" id="s-ts" data-title="Unix Timestamp & Zona Waktu">
+  <div class="wrap">
+    <div class="head"><div class="kicker a">01 · Konsep Dasar</div><h2 class="a">Bagaimana PHP "menghitung" waktu?</h2><p class="lead a">PHP menyimpan waktu sebagai <b>Unix timestamp</b>: jumlah <b>detik</b> sejak <b>1 Januari 1970 00:00:00 UTC</b> (disebut <i>Unix Epoch</i>). Angka ini sama di seluruh dunia; zona waktu hanya mempengaruhi <i>cara menampilkannya</i>.</p></div>
+    <div class="g2">
+      <div class="card a">
+        <div class="small mut"><span class="live-dot"></span><span class="ic">echo time();</span> saat ini:</div>
+        <div class="ts mt2" id="tsBig">0</div>
+        <div class="tline"><div class="ax"></div>
+          <div class="pt" style="left:4%"><i></i>1970<br><span class="mut">epoch = 0</span></div>
+          <div class="pt" style="left:30%"><i style="background:#5b7cff"></i>2001<br><span class="mut">1 miliar</span></div>
+          <div class="pt" style="left:62%"><i style="background:#ffb020"></i><span id="tlNow">2026</span><br><span class="mut">sekarang</span></div>
+          <div class="pt" style="left:94%"><i style="background:#ff5d73"></i>2038<br><span class="mut">batas 32-bit</span></div>
+        </div>
+        <label class="lb mt">🔁 Konversi timestamp → tanggal</label>
+        <div class="row"><input class="in" id="tsIn" value="1000000000" style="max-width:220px"><button class="btn sm" data-ts="0">0</button><button class="btn sm" data-ts="1000000000">1 miliar</button><button class="btn sm" data-ts="2147483647">2147483647</button><button class="btn sm" data-ts="now">sekarang</button></div>
+        <div class="result mt2" id="tsOut"></div>
+        <div class="note r mt2 small">⚠️ <b>Masalah Tahun 2038</b>: pada sistem 32-bit, timestamp maksimum adalah 2.147.483.647 (19 Januari 2038). PHP 64-bit &amp; <span class="ic">DateTime</span> aman dari batas ini.</div>
+      </div>
+      <div class="col">
+        <div class="card a"><h3>🇮🇩 Zona waktu Indonesia</h3>
+          <div class="zone mt2">
+            <div style="background:rgba(124,92,255,.12)"><span class="mini">WIB · UTC+7</span><b id="zWIB">--:--</b><span class="mini">Asia/Jakarta</span></div>
+            <div style="background:rgba(22,179,201,.12)"><span class="mini">WITA · UTC+8</span><b id="zWITA">--:--</b><span class="mini">Asia/Makassar</span></div>
+            <div style="background:rgba(242,145,17,.12)"><span class="mini">WIT · UTC+9</span><b id="zWIT">--:--</b><span class="mini">Asia/Jayapura</span></div>
+          </div></div>
+        <div class="codebox a"><div class="cb-head"><span class="dots"><i></i><i></i><i></i></span><span class="fn">atur zona waktu (WAJIB)</span><button class="copy">Salin</button></div><pre><code class="language-php" data-snip="tz"></code></pre></div>
+        <div class="note a small">Jika tidak diatur, PHP memakai <span class="ic">date.timezone</span> di <span class="ic">php.ini</span>; jika kosong default-nya <b>UTC</b>, sehingga jam di aplikasi bisa <b>mundur 7 jam</b> dari jam WIB!</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 BASIC -->
+<section class="slide" id="s-basic" data-title="time(), date() & microtime()">
+  <div class="wrap">
+    <div class="head"><div class="kicker a">02 · Fungsi Dasar</div><h2 class="a">Fungsi dasar: <span class="ic" style="font-size:.7em">time()</span>, <span class="ic" style="font-size:.7em">date()</span>, <span class="ic" style="font-size:.7em">microtime()</span></h2><p class="lead a"><span class="ic">date(format, timestamp)</span> mengubah timestamp menjadi teks. Jika timestamp tidak diisi, dipakai waktu <b>sekarang</b>. Output di kanan berjalan secara <i>live</i>.</p></div>
+    <div class="ex a" data-ex="basic"></div>
+    <div class="ex a mt" data-ex="micro"></div>
+  </div>
+</section>
+
+<!-- 5 FORMAT -->
+<section class="slide" id="s-fmt" data-title="Format date() (Format Builder)">
+  <div class="wrap">
+    <div class="head"><div class="kicker a">03 · Format</div><h2 class="a">Karakter format <span class="ic" style="font-size:.7em">date()</span>: Format Builder interaktif</h2><p class="lead a">Klik karakter untuk menambahkannya ke format, atau ketik langsung. Gunakan <span class="ic">\</span> untuk menampilkan huruf apa adanya (misal <span class="ic">\J\a\m</span>).</p></div>
+    <div class="g2" style="grid-template-columns:1.15fr 1fr">
+      <div class="card a" id="fmtChips"></div>
+      <div class="col a">
+        <div class="card">
+          <label class="lb">Format string</label>
+          <div class="row"><input class="in" id="fmtIn" value="l, d F Y H:i:s" style="font-size:16px;flex:1;font-family:var(--mono)"><button class="btn sm ghost" id="fmtClr">⌫ Kosongkan</button></div>
+          <div class="row mt2" id="fmtPre"></div>
+          <label class="lb mt">Waktu acuan</label>
+          <div class="row"><input class="in" type="datetime-local" id="fmtAt" step="1" style="max-width:260px"><label class="check" style="padding:0"><input type="checkbox" id="fmtLive" checked> pakai waktu sekarang (live)</label></div>
+          <label class="lb mt">Kode PHP</label>
+          <div class="qbox" id="fmtCode" style="min-height:0"></div>
+          <label class="lb mt">Output</label>
+          <div class="result" id="fmtOut"></div>
+        </div>
+        <div class="note v small">💡 Ingat: <b>m</b> = bulan, <b>i</b> = menit (bukan "m"!). <b>H</b> = 24 jam, <b>h</b> = 12 jam. <b>Y</b> = 4 digit, <b>y</b> = 2 digit.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 INDO -->
+<section class="slide" id="s-indo" data-title="Format Tanggal Indonesia">
+  <div class="wrap">
+    <div class="head"><div class="kicker a">04 · Lokalisasi</div><h2 class="a">Menampilkan tanggal dalam <span class="grad">Bahasa Indonesia</span></h2><p class="lead a"><span class="ic">date('l')</span> menghasilkan <b>Wednesday</b>, bukan <b>Rabu</b>. Solusinya: buat fungsi sendiri dengan array nama hari &amp; bulan, atau gunakan <span class="ic">IntlDateFormatter</span>.</p></div>
+    <div class="g2" style="grid-template-columns:1.15fr 1fr">
+      <div class="col a">
+        <div class="tabs" data-group="indo"><button class="on" data-t="indo-a">Cara 1: fungsi sendiri</button><button data-t="indo-b">Cara 2: IntlDateFormatter</button></div>
+        <div class="pane on" data-pane="indo" id="indo-a"><div class="codebox"><div class="cb-head"><span class="dots"><i></i><i></i><i></i></span><span class="fn">fungsi_tanggal.php</span><button class="copy">Salin</button></div><pre><code class="language-php" data-snip="indo"></code></pre></div></div>
+        <div class="pane" data-pane="indo" id="indo-b"><div class="codebox"><div class="cb-head"><span class="dots"><i></i><i></i><i></i></span><span class="fn">intl.php</span><button class="copy">Salin</button></div><pre><code class="language-php" data-snip="intl"></code></pre></div><div class="note small mt2">Butuh ekstensi <b>intl</b> (di XAMPP: aktifkan <span class="ic">extension=intl</span> pada php.ini).</div></div>
+      </div>
+      <div class="col a">
+        <div class="card"><label class="lb">Pilih tanggal</label><input class="in" type="date" id="indoIn">
+          <div class="row mt2"><button class="btn sm" data-id="0">Hari ini</button><button class="btn sm" data-id="1945-08-17">17 Agustus 1945</button><button class="btn sm" data-id="2026-12-25">Natal 2026</button><button class="btn sm" data-id="2027-01-01">Tahun Baru 2027</button></div></div>
+        <div class="outw"><div class="oh"><span>Output di browser</span><span>localhost/tanggal.php</span></div><div class="ob" id="indoOut"></div></div>
+        <div class="note v small">💡 Trik: <span class="ic">date('w')</span> menghasilkan 0 (Minggu)–6 (Sabtu) dan <span class="ic">date('n')</span> menghasilkan 1–12, cocok dijadikan <b>indeks array</b>.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 STRTOTIME -->
+<section class="slide" id="s-str" data-title="strtotime(): Bahasa Manusia → Waktu">
+  <div class="wrap">
+    <div class="head"><div class="kicker a">05 · Manipulasi</div><h2 class="a"><span class="ic" style="font-size:.75em">strtotime()</span>: ubah teks bahasa Inggris menjadi timestamp</h2><p class="lead a">Fungsi paling praktis untuk <b>menambah/mengurangi waktu</b>. Coba ketik ekspresi apa pun di bawah ini; jika tidak dikenali, PHP mengembalikan <span class="ic">false</span>.</p></div>
+    <div class="g2" style="grid-template-columns:1fr 1.1fr">
+      <div class="col a">
+        <div class="card">
+          <label class="lb">Ekspresi strtotime()</label>
+          <input class="in" id="stIn" value="+1 week 2 days" style="font-size:16px;font-family:var(--mono)">
+          <div class="exch mt2" id="stEx"></div>
+          <label class="lb mt">Kode PHP</label><div class="qbox" id="stCode" style="min-height:0"></div>
+          <label class="lb mt">Output</label><div class="result" id="stOut" style="font-size:18px"></div>
+          <div class="small mut mt2" id="stTs"></div>
+        </div>
+      </div>
+      <div class="col a">
+        <div class="ex" data-ex="str" style="grid-template-columns:1fr"></div>
+        <div class="pit small"><b>⚠️ Jebakan format tanggal:</b> <span class="ic">01/02/2026</span> dibaca format Amerika <b>m/d/Y</b> → 2 Januari! Sedangkan <span class="ic">01-02-2026</span> dibaca <b>d-m-Y</b> → 1 Februari. <span class="ok">Aman: selalu pakai format ISO <b>Y-m-d</b> (2026-02-01).</span></div>
+        <div class="pit small"><b>⚠️ Akhir bulan:</b> <span class="ic">2026-01-31 +1 month</span> → <b>3 Maret</b> (31 Februari "meluap"). <span class="ok">Gunakan <span class="ic">last day of next month</span>.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 MKTIME -->
+<section class="slide" id="s-mk" data-title="mktime() & checkdate()">
+  <div class="wrap">
+    <div class="head"><div class="kicker a">06 · Membentuk Waktu</div><h2 class="a"><span class="ic" style="font-size:.75em">mktime()</span> &amp; <span class="ic" style="font-size:.75em">checkdate()</span></h2><p class="lead a"><span class="ic">mktime(jam, menit, detik, bulan, hari, tahun)</span> membuat timestamp dari komponen. Perhatikan <b>urutannya</b> (bulan sebelum hari!). Nilai yang meluap dinormalkan otomatis, dan itu bisa dimanfaatkan.</p></div>
+    <div class="g2">
+      <div class="card a">
+        <div class="g3" style="grid-template-columns:repeat(6,1fr);gap:6px">
+          <div><label class="lb">jam</label><input class="in mk" id="mkH" type="number" value="8"></div><div><label class="lb">menit</label><input class="in mk" id="mkI" type="number" value="30"></div><div><label class="lb">detik</label><input class="in mk" id="mkS" type="number" value="0"></div>
+          <div><label class="lb" style="color:#ffd27a">bulan</label><input class="in mk" id="mkM" type="number" value="12"></div><div><label class="lb" style="color:#ffd27a">hari</label><input class="in mk" id="mkD" type="number" value="25"></div><div><label class="lb">tahun</label><input class="in mk" id="mkY" type="number" value="2026"></div>
+        </div>
+        <div class="row mt2"><span class="small mut">Coba trik:</span><button class="btn sm" data-mk="13,1,2026">bulan = 13</button><button class="btn sm" data-mk="3,0,2026">hari = 0</button><button class="btn sm" data-mk="2,29,2025">29 Feb 2025</button><button class="btn sm" data-mk="2,29,2028">29 Feb 2028</button></div>
+        <div class="qbox mt" id="mkCode" style="min-height:0"></div>
+        <div class="outw mt2"><div class="oh"><span>Output</span><span>mktime.php</span></div><div class="ob" id="mkOut"></div></div>
+      </div>
+      <div class="col a">
+        <div class="codebox"><div class="cb-head"><span class="dots"><i></i><i></i><i></i></span><span class="fn">trik_mktime.php</span><button class="copy">Salin</button></div><pre><code class="language-php" data-snip="mk"></code></pre></div>
+        <div class="outw"><div class="oh"><span>Output</span></div><div class="ob" id="mkTrick"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 DATETIME -->
+<section class="slide" id="s-dt" data-title="Objek DateTime & DateInterval">
+  <div class="wrap">
+    <div class="head"><div class="kicker a">07 · OOP</div><h2 class="a">Cara modern: <span class="ic" style="font-size:.7em">DateTime</span> &amp; <span class="ic" style="font-size:.7em">DateInterval</span></h2><p class="lead a">Kelas <span class="ic">DateTime</span> lebih lengkap dan aman dari masalah 2038. <span class="ic">DateInterval</span> mewakili rentang waktu dengan format <b>ISO 8601</b>: <span class="ic">P</span>eriode → <span class="ic">Y M D</span>, lalu <span class="ic">T</span>ime → <span class="ic">H M S</span>.</p></div>
+    <div class="g2" style="grid-template-columns:1fr 1.1fr">
+      <div class="card a">
+        <h3>🧩 DateInterval Builder</h3>
+        <div class="g3 mt2" style="grid-template-columns:repeat(6,1fr);gap:6px">
+          <div><label class="lb">Y</label><input class="in di" id="diY" type="number" value="0" min="0"></div><div><label class="lb">M</label><input class="in di" id="diM" type="number" value="1" min="0"></div><div><label class="lb">D</label><input class="in di" id="diD" type="number" value="10" min="0"></div>
+          <div><label class="lb">H</label><input class="in di" id="diH" type="number" value="2" min="0"></div><div><label class="lb">I</label><input class="in di" id="diI" type="number" value="30" min="0"></div><div><label class="lb">S</label><input class="in di" id="diS" type="number" value="0" min="0"></div>
+        </div>
+        <div class="row mt2"><label class="lb" style="margin:0">Mulai</label><input class="in" type="datetime-local" id="diStart" step="1" style="max-width:240px"><div class="seg2 row"><button class="btn sm pri" data-op="add">add()</button><button class="btn sm" data-op="sub">sub()</button></div></div>
+        <div class="qbox mt2" id="diCode" style="min-height:0"></div>
+        <div class="outw mt2"><div class="oh"><span>Output</span></div><div class="ob" id="diOut"></div></div>
+      </div>
+      <div class="col a">
+        <div class="ex" data-ex="dt" style="grid-template-columns:1fr"></div>
+        <div class="card tight"><div class="row" style="justify-content:space-between"><b class="small">🪤 DateTime (mutable) vs DateTimeImmutable</b><div class="switch" id="immSw"><span>DateTime</span><span class="tr"></span><span>Immutable</span></div></div>
+          <div class="qbox mt2" id="immCode" style="min-height:0"></div><div class="outw mt2"><div class="ob" id="immOut"></div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 DIFF -->
+<section class="slide" id="s-diff" data-title="Menghitung Selisih Waktu (Umur)">
+  <div class="wrap">
+    <div class="head"><div class="kicker a">08 · Selisih</div><h2 class="a">Menghitung selisih: <span class="ic" style="font-size:.7em">diff()</span>, umur &amp; jumlah hari</h2><p class="lead a"><span class="ic">$a-&gt;diff($b)</span> menghasilkan <span class="ic">DateInterval</span> dengan properti <span class="ic">y, m, d, h, i, s</span> dan <span class="ic">days</span> (total hari). Masukkan tanggal lahir Anda!</p></div>
+    <div class="g2" style="grid-template-columns:1fr 1.1fr">
+      <div class="col a">
+        <div class="card">
+          <div class="fgrid"><div><label class="lb">Tanggal lahir / awal</label><input class="in" type="date" id="dfA" value="2005-08-17"></div><div><label class="lb">Tanggal akhir</label><input class="in" type="date" id="dfB"></div></div>
+          <div class="row mt2"><button class="btn sm" data-dfb="today">akhir = hari ini</button><button class="btn sm" data-dfb="2026-12-31">akhir = 31 Des 2026</button></div>
+          <div class="g3 mt" style="gap:8px" id="dfCards"></div>
+          <div class="result mt2" id="dfOut" style="font-size:17px"></div>
+        </div>
+        <div class="note v small" id="dfBday"></div>
+      </div>
+      <div class="col a">
+        <div class="codebox"><div class="cb-head"><span class="dots"><i></i><i></i><i></i></span><span class="fn">umur.php</span><button class="copy">Salin</button></div><pre><code class="language-php" data-snip="diff"></code></pre></div>
+        <div class="outw"><div class="oh"><span>Output</span><span>umur.php</span></div><div class="ob" id="dfPhp"></div></div>
+        <div class="note small">Format <span class="ic">DateInterval::format()</span>: <span class="ic">%y</span> tahun · <span class="ic">%m</span> bulan · <span class="ic">%d</span> hari · <span class="ic">%h</span> jam · <span class="ic">%i</span> menit · <span class="ic">%a</span> total hari · <span class="ic">%R</span> tanda +/−</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 CALENDAR -->
+<section class="slide" id="s-cal" data-title="Membuat Kalender dengan PHP">
+  <div class="wrap">
+    <div class="head"><div class="kicker a">09 · Proyek Mini</div><h2 class="a">Membuat kalender bulanan dengan PHP</h2><p class="lead a">Kuncinya dua nilai: <b>jumlah hari</b> dalam bulan (<span class="ic">date('t')</span>) dan <b>hari pertama</b> jatuh pada hari apa (<span class="ic">date('N')</span>: 1 = Senin … 7 = Minggu).</p></div>
+    <div class="g2" style="grid-template-columns:1.1fr 1fr">
+      <div class="codebox a"><div class="cb-head"><span class="dots"><i></i><i></i><i></i></span><span class="fn">kalender.php</span><button class="copy">Salin</button></div><pre style="max-height:520px"><code class="language-php" data-snip="cal"></code></pre></div>
+      <div class="card a">
+        <div class="row" style="justify-content:space-between"><button class="btn sm" id="calPrev">◀</button><h3 style="margin:0" id="calTitle"></h3><button class="btn sm" id="calNext">▶</button></div>
+        <div class="small mut mt2" id="calInfo" style="text-align:center"></div>
+        <table class="cal mt2" id="calTbl"></table>
+        <div class="note small mt2">Hari ini diberi warna ungu, dan hari Sabtu/Minggu berwarna merah. Navigasi ◀ ▶ setara dengan <span class="ic">kalender.php?bulan=…&amp;tahun=…</span>.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 12 WORLD -->
+<section class="slide" id="s-world" data-title="Konversi Zona Waktu">
+  <div class="wrap">
+    <div class="head"><div class="kicker a">10 · Zona Waktu</div><h2 class="a">Konversi zona waktu dengan <span class="ic" style="font-size:.7em">setTimezone()</span></h2><p class="lead a">Waktu yang sama dapat ditampilkan berbeda di setiap kota. Berguna untuk aplikasi dengan pengguna lintas daerah atau negara (rapat online, jadwal webinar).</p></div>
+    <div class="g4 a" id="wcGrid" style="grid-template-columns:repeat(4,1fr)"></div>
+    <div class="g2 mt">
+      <div class="card a"><h3>📅 Konversi jadwal rapat</h3>
+        <div class="row mt2"><input class="in" type="datetime-local" id="cvIn" style="max-width:240px"><select class="in" id="cvFrom" style="max-width:200px"></select></div>
+        <div class="outw mt2"><div class="oh"><span>Output</span><span>konversi.php</span></div><div class="ob" id="cvOut"></div></div></div>
+      <div class="codebox a"><div class="cb-head"><span class="dots"><i></i><i></i><i></i></span><span class="fn">konversi.php</span><button class="copy">Salin</button></div><pre><code class="language-php" data-snip="tzconv"></code></pre></div>
+    </div>
+  </div>
+</section>
+
+<!-- 13 CASES -->
+<section class="slide" id="s-case" data-title="Studi Kasus: Absensi, Time Ago, Countdown">
+  <div class="wrap">
+    <div class="head"><div class="kicker a">11 · Studi Kasus</div><h2 class="a">Studi kasus aplikasi nyata</h2></div>
+    <div class="tabs a noprint" data-group="cs"><button class="on" data-t="cs-abs">⏰ Absensi &amp; keterlambatan</button><button data-t="cs-ago">💬 "x menit yang lalu"</button><button data-t="cs-cd">⏳ Countdown deadline</button></div>
+    <div class="pane on" data-pane="cs" id="cs-abs"><div class="g2" style="grid-template-columns:1.1fr 1fr">
+      <div class="codebox"><div class="cb-head"><span class="dots"><i></i><i></i><i></i></span><span class="fn">absensi.php</span><button class="copy">Salin</button></div><pre><code class="language-php" data-snip="abs"></code></pre></div>
+      <div class="card"><h3>⏰ Simulasi absensi kuliah (masuk 08:00, toleransi 15 menit)</h3>
+        <label class="lb mt2">Jam datang: <b id="absV" style="color:#ffd27a"></b></label><input type="range" id="absR" min="420" max="600" value="492" style="width:100%;accent-color:#7c5cff">
+        <div class="row mt2"><button class="btn sm" data-abs="465">07:45</button><button class="btn sm" data-abs="487">08:07</button><button class="btn sm" data-abs="512">08:32</button></div>
+        <div class="mt" id="absOut"></div></div></div></div>
+    <div class="pane" data-pane="cs" id="cs-ago"><div class="g2" style="grid-template-columns:1.1fr 1fr">
+      <div class="codebox"><div class="cb-head"><span class="dots"><i></i><i></i><i></i></span><span class="fn">waktu_lalu.php</span><button class="copy">Salin</button></div><pre><code class="language-php" data-snip="ago"></code></pre></div>
+      <div class="card"><h3>💬 Timeline postingan</h3><p class="small mut">Teks waktu diperbarui otomatis setiap detik (tambahkan posting baru!).</p>
+        <div class="row mt2"><input class="in" id="agoIn" placeholder="Tulis status…" style="flex:1"><button class="btn pri sm" id="agoAdd">Kirim</button></div>
+        <div class="feed mt2" id="agoFeed"></div></div></div></div>
+    <div class="pane" data-pane="cs" id="cs-cd"><div class="g2" style="grid-template-columns:1.1fr 1fr">
+      <div class="codebox"><div class="cb-head"><span class="dots"><i></i><i></i><i></i></span><span class="fn">deadline.php</span><button class="copy">Salin</button></div><pre><code class="language-php" data-snip="cd"></code></pre></div>
+      <div class="card"><h3>⏳ Batas pengumpulan tugas</h3>
+        <div class="row mt2"><input class="in" type="datetime-local" id="cdIn" style="max-width:250px"><button class="btn sm" id="cdTest">Uji: deadline 10 detik lagi</button></div>
+        <div class="cd mt" id="cdBox"></div><div class="mt2" id="cdMsg"></div></div></div></div>
+  </div>
+</section>
+
+<!-- 14 MYSQL -->
+<section class="slide" id="s-db" data-title="Waktu di Database MySQL">
+  <div class="wrap">
+    <div class="head"><div class="kicker a">12 · Integrasi</div><h2 class="a">Menyimpan &amp; menampilkan waktu dari MySQL</h2><p class="lead a">Simpan ke database dalam format standar <span class="ic">Y-m-d H:i:s</span>, lalu format ulang saat ditampilkan. Ini melanjutkan aplikasi CRUD pertemuan 10.</p></div>
+    <div class="g2">
+      <div class="col a">
+        <div class="codebox"><div class="cb-head"><span class="dots"><i></i><i></i><i></i></span><span class="fn">tabel &amp; query</span><button class="copy">Salin</button></div><pre><code class="language-sql" data-snip="sql"></code></pre></div>
+        <div class="card tight"><table class="tbl tblx"><thead><tr><th>Tipe MySQL</th><th>Contoh</th><th>Keterangan</th></tr></thead><tbody>
+          <tr><td>DATE</td><td class="mono">2026-12-02</td><td>tanggal saja</td></tr><tr><td>TIME</td><td class="mono">08:30:00</td><td>jam saja</td></tr><tr><td>DATETIME</td><td class="mono">2026-12-02 08:30:00</td><td>tanggal + jam, tidak terpengaruh zona</td></tr><tr><td>TIMESTAMP</td><td class="mono">2026-12-02 08:30:00</td><td>disimpan UTC, dikonversi sesuai zona</td></tr></tbody></table></div>
+      </div>
+      <div class="col a">
+        <div class="codebox"><div class="cb-head"><span class="dots"><i></i><i></i><i></i></span><span class="fn">pengumuman.php</span><button class="copy">Salin</button></div><pre><code class="language-php" data-snip="dbphp"></code></pre></div>
+        <div class="outw"><div class="oh"><span>Output</span><span>pengumuman.php</span></div><div class="ob" id="dbOut"></div></div>
+        <div class="note small">⚙️ Samakan zona: PHP <span class="ic">Asia/Jakarta</span> dan MySQL <span class="ic">SET time_zone = '+07:00';</span>, agar <span class="ic">NOW()</span> dan <span class="ic">date()</span> konsisten.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 15 CHEAT -->
+<section class="slide" id="s-cheat" data-title="Ringkasan Fungsi & Kesalahan Umum">
+  <div class="wrap">
+    <div class="head"><div class="kicker a">13 · Referensi</div><h2 class="a">Ringkasan fungsi &amp; kesalahan umum</h2></div>
+    <div class="g2" style="grid-template-columns:1.25fr 1fr">
+      <div class="card a" style="padding:0;overflow:hidden"><table class="tbl tblx"><thead><tr><th>Fungsi</th><th>Kegunaan</th><th>Contoh hasil</th></tr></thead><tbody id="cheatBody"></tbody></table></div>
+      <div class="col a">
+        <div class="pit small"><b>❌ Lupa set timezone</b> → jam selisih 7 jam.<br><span class="ok">✔ date_default_timezone_set('Asia/Jakarta');</span></div>
+        <div class="pit small"><b>❌ date('d-m-Y h:m')</b> → "m" adalah bulan, "h" 12 jam.<br><span class="ok">✔ date('d-m-Y H:i')</span></div>
+        <div class="pit small"><b>❌ strtotime('01/02/2026')</b> dianggap 2 Januari (m/d/Y).<br><span class="ok">✔ pakai '2026-02-01' (Y-m-d)</span></div>
+        <div class="pit small"><b>❌ Tidak mengecek false</b>: strtotime('besok') → false → date() menampilkan 1970.<br><span class="ok">✔ if ($ts === false) { … }</span></div>
+        <div class="pit small"><b>❌ Membandingkan tanggal sebagai string format d-m-Y</b> ('02-12-2026' &gt; '01-01-2027' bernilai true!).<br><span class="ok">✔ bandingkan timestamp / objek DateTime / string Y-m-d</span></div>
+        <div class="pit small"><b>❌ $b = $a->modify('+1 day')</b> pada DateTime ikut mengubah $a.<br><span class="ok">✔ gunakan DateTimeImmutable atau clone</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 16 QUIZ -->
+<section class="slide" id="s-quiz" data-title="Kuis Pemahaman">
+  <div class="wrap">
+    <div class="head row" style="justify-content:space-between;align-items:flex-end"><div><div class="kicker a">14 · Evaluasi</div><h2 class="a">Kuis: fungsi waktu PHP</h2></div>
+      <div class="row a noprint"><svg viewBox="0 0 120 120" style="width:80px;height:80px"><circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="10"/><circle id="qzRing" cx="60" cy="60" r="50" fill="none" stroke="#7c5cff" stroke-width="10" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314" transform="rotate(-90 60 60)" style="transition:stroke-dashoffset .8s"/><text x="60" y="68" text-anchor="middle" fill="#e8eaf6" font-size="24" font-weight="800" font-family="JetBrains Mono" id="qzScore">0/8</text></svg><button class="btn ghost sm" id="qzReset">↺ Ulangi</button></div></div>
+    <div class="qz" id="quiz"></div>
+  </div>
+</section>
+
+<!-- 17 END -->
+<section class="slide" id="s-end" data-title="Ringkasan & Tugas">
+  <div class="wrap">
+    <div class="head"><div class="kicker a">15 · Penutup</div><h2 class="a">Ringkasan &amp; <span class="grad">Tugas Praktikum</span></h2></div>
+    <div class="g4">
+      <div class="sumc a"><div class="glow" style="background:#7c5cff"></div><div class="L" style="color:#b9a8ff;font-size:28px">Simpan</div><p class="mut small">timestamp / <span class="ic">Y-m-d H:i:s</span>, zona <span class="ic">Asia/Jakarta</span></p></div>
+      <div class="sumc a"><div class="glow" style="background:#16b3c9"></div><div class="L" style="color:#86e6f2;font-size:28px">Tampilkan</div><p class="mut small"><span class="ic">date()</span>, <span class="ic">format()</span>, tanggal_indo()</p></div>
+      <div class="sumc a"><div class="glow" style="background:#3ddc97"></div><div class="L" style="color:#3ddc97;font-size:28px">Ubah</div><p class="mut small"><span class="ic">strtotime</span>, <span class="ic">modify</span>, <span class="ic">add/sub</span>, <span class="ic">mktime</span></p></div>
+      <div class="sumc a"><div class="glow" style="background:#f29111"></div><div class="L" style="color:#ffc47a;font-size:28px">Hitung</div><p class="mut small"><span class="ic">diff()</span>, selisih timestamp, countdown</p></div>
+    </div>
+    <div class="g2 mt">
+      <div class="card a"><h3>📝 Tugas Praktikum: "Agenda Kuliah"</h3>
+        <p class="mut small mt2">Kembangkan aplikasi CRUD pertemuan 10 menjadi aplikasi agenda/tugas kuliah. Centang yang selesai:</p>
+        <div class="mt2" id="todo">
+          <label class="check"><input type="checkbox" data-k="t1"> Tabel <span class="ic">tugas</span> (judul, matkul, deadline DATETIME, created_at)</label>
+          <label class="check"><input type="checkbox" data-k="t2"> Tampilkan deadline dengan format Indonesia: <i>Rabu, 2 Desember 2026 pukul 23:59 WIB</i></label>
+          <label class="check"><input type="checkbox" data-k="t3"> Kolom "sisa waktu" (diff) dan status <b>Lewat</b>/<b>Hari ini</b>/<b>Mendatang</b> berwarna</label>
+          <label class="check"><input type="checkbox" data-k="t4"> "Ditambahkan x menit yang lalu" memakai created_at</label>
+          <label class="check"><input type="checkbox" data-k="t5"> Kalender bulan berjalan yang menandai tanggal deadline</label>
+          <label class="check"><input type="checkbox" data-k="t6"> <b>Bonus:</b> filter "minggu ini" dengan <span class="ic">strtotime('monday this week')</span></label>
+        </div></div>
+      <div class="card a"><h3>✅ Ingat selalu</h3>
+        <div class="col mt2 small">
+          <div class="note g">Selalu set <b>zona waktu</b> di awal script (atau di koneksi.php).</div>
+          <div class="note g">Gunakan format <b>Y-m-d</b> untuk input/penyimpanan, dan format lokal hanya untuk tampilan.</div>
+          <div class="note g">Untuk perhitungan rumit (bulan, tahun kabisat), gunakan <b>DateTime + diff()</b>, bukan membagi detik.</div>
+          <div class="note g">Periksa hasil <span class="ic">strtotime()</span> dan <span class="ic">checkdate()</span> untuk input dari pengguna.</div>
+        </div>
+        <div class="lect"><div class="lav">RM</div><div><b>Rizki Muliono, S.Kom, M.Kom</b><span>Dosen Pengampu · Teknik Informatika · Universitas Medan Area</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="nav">
+  <button class="btn sm" id="prevBtn">← Sebelumnya</button>
+  <div class="prog" id="prog"><i id="progBar"></i></div>
+  <span class="hint"><kbd>←</kbd> <kbd>→</kbd> navigasi</span>
+  <button class="btn sm pri" id="nextBtn">Berikutnya →</button>
+</footer>
+<div class="scrim" id="scrim"></div>
+<aside class="toc" id="toc"><div class="row" style="justify-content:space-between;margin-bottom:12px"><h3 style="margin:0">Daftar Materi</h3><button class="btn sm ghost" id="tocClose">✕</button></div><div id="tocList"></div></aside>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function hl(el){try{if(window.Prism&&Prism.languages.php)Prism.highlightElement(el)}catch(e){}}
+function toast(m){const t=$('#toast');t.innerHTML=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2300)}
+const PRINT=/[?&]print/.test(location.search)||window.__PRINT;
+(()=>{const s=['date()','time()','strtotime','mktime','DateTime','Y-m-d','H:i:s','diff()','Asia/Jakarta','checkdate','%a hari'];const b=$('#syms');for(let i=0;i<18;i++){const d=document.createElement('div');d.className='sym';d.textContent=s[i%s.length];d.style.left=Math.random()*100+'%';d.style.animationDuration=22+Math.random()*26+'s';d.style.animationDelay=-Math.random()*40+'s';d.style.fontSize=14+Math.random()*14+'px';b.appendChild(d)}})();
+
+/* ================= PHP DATE ENGINE (emulasi) ================= */
+const TZ='Asia/Jakarta';
+const ABBR={'Asia/Jakarta':'WIB','Asia/Makassar':'WITA','Asia/Jayapura':'WIT','Asia/Tokyo':'JST','Asia/Seoul':'KST','UTC':'UTC','Europe/London':['GMT','BST'],'America/New_York':['EST','EDT'],'Asia/Singapore':'+08','Australia/Sydney':['AEST','AEDT'],'Asia/Riyadh':'+03','Europe/Amsterdam':['CET','CEST']};
+const offCache={};
+function tzOff(tz,ms){if(tz==='Asia/Jakarta')return 420;const f=offCache[tz]||(offCache[tz]=new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}));const p=Object.fromEntries(f.formatToParts(new Date(ms)).map(x=>[x.type,x.value]));return Math.round((Date.UTC(+p.year,+p.month-1,+p.day,+p.hour%24,+p.minute,+p.second)-Math.floor(ms/1000)*1000)/60000)}
+const DN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const HARI=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'],BULAN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const p2=n=>String(n).padStart(2,'0');
+function isoWeek(Y,m,d){const t=new Date(Date.UTC(Y,m-1,d));const dn=(t.getUTCDay()+6)%7;t.setUTCDate(t.getUTCDate()-dn+3);const fy=t.getUTCFullYear();const f=new Date(Date.UTC(fy,0,4));const w=1+Math.round(((t-f)/864e5-3+((f.getUTCDay()+6)%7))/7);return[w,fy]}
+const dim=(Y,m)=>new Date(Date.UTC(Y,m,0)).getUTCDate();
+const leap=Y=>(Y%4===0&&Y%100!==0)||Y%400===0;
+function bd(ts,tz=TZ){const ms=Math.floor(ts*1000);const off=tzOff(tz,ms);const d=new Date(ms+off*60000);return{Y:d.getUTCFullYear(),M:d.getUTCMonth()+1,D:d.getUTCDate(),h:d.getUTCHours(),i:d.getUTCMinutes(),s:d.getUTCSeconds(),w:d.getUTCDay(),off}}
+function mkts(Y,M,D,h=0,i=0,s=0,tz=TZ){let t=Date.UTC(Y,M-1,D,h,i,s);const o=tzOff(tz,t-420*60000);return t/1000-o*60}
+function phpDate(fmt,ts,tz=TZ){const b=bd(ts,tz),{Y,M,D,h,i,s,w,off}=b;const us=Math.round(((ts%1)+1)%1*1e6);let out='';
+ const jan=tzOff(tz,Date.UTC(Y,0,1)),jul=tzOff(tz,Date.UTC(Y,6,1)),I=off!==Math.min(jan,jul)?1:0;const ab=ABBR[tz];const T=Array.isArray(ab)?ab[I]:(ab||((off>=0?'+':'-')+p2(Math.floor(Math.abs(off)/60))));
+ const O=(off>=0?'+':'-')+p2(Math.floor(Math.abs(off)/60))+p2(Math.abs(off)%60),P=O.slice(0,3)+':'+O.slice(3);
+ const doy=Math.round((Date.UTC(Y,M-1,D)-Date.UTC(Y,0,1))/864e5);const[W,o]=isoWeek(Y,M,D);const g=h%12||12;
+ for(let k=0;k<fmt.length;k++){const c=fmt[k];if(c==='\\'){k++;if(k<fmt.length)out+=fmt[k];continue}
+  switch(c){case'd':out+=p2(D);break;case'D':out+=DN[w].slice(0,3);break;case'j':out+=D;break;case'l':out+=DN[w];break;case'N':out+=w||7;break;
+  case'S':out+=(D%10===1&&D!==11)?'st':(D%10===2&&D!==12)?'nd':(D%10===3&&D!==13)?'rd':'th';break;case'w':out+=w;break;case'z':out+=doy;break;case'W':out+=p2(W);break;
+  case'F':out+=MN[M-1];break;case'm':out+=p2(M);break;case'M':out+=MN[M-1].slice(0,3);break;case'n':out+=M;break;case't':out+=dim(Y,M);break;
+  case'L':out+=leap(Y)?1:0;break;case'o':out+=o;break;case'Y':out+=Y;break;case'y':out+=p2(Y%100);break;
+  case'a':out+=h<12?'am':'pm';break;case'A':out+=h<12?'AM':'PM';break;case'B':out+=String(Math.floor((((Math.floor(ts)+3600)%86400+86400)%86400)/86.4)).padStart(3,'0');break;
+  case'g':out+=g;break;case'G':out+=h;break;case'h':out+=p2(g);break;case'H':out+=p2(h);break;case'i':out+=p2(i);break;case's':out+=p2(s);break;
+  case'u':out+=String(us).padStart(6,'0');break;case'v':out+=String(Math.floor(us/1000)).padStart(3,'0');break;case'e':out+=tz;break;case'I':out+=I;break;
+  case'O':out+=O;break;case'P':out+=P;break;case'p':out+=off===0?'Z':P;break;case'T':out+=T;break;case'Z':out+=off*60;break;
+  case'c':out+=phpDate('Y-m-d\\TH:i:sP',ts,tz);break;case'r':out+=phpDate('D, d M Y H:i:s O',ts,tz);break;case'U':out+=Math.floor(ts);break;default:out+=c}}
+ return out}
+const now=()=>Date.now()/1000;
+function tglIndo(ts,jam){const b=bd(ts);return`${HARI[b.w]}, ${b.D} ${BULAN[b.M-1]} ${b.Y}`+(jam?` pukul ${p2(b.h)}:${p2(b.i)} WIB`:'')}
+function strtotime(str,base){let s=String(str).trim().toLowerCase().replace(/\s+/g,' ');if(!s)return false;
+ let{Y,M,D,h,i:mi,s:se}=bd(base);const rel={y:0,m:0,d:0,h:0,i:0,s:0};let wd=null,dayOf=null;
+ const U={sec:'s',secs:'s',second:'s',seconds:'s',min:'i',mins:'i',minute:'i',minutes:'i',hour:'h',hours:'h',day:'d',days:'d',week:'w',weeks:'w',fortnight:'f',fortnights:'f',month:'m',months:'m',year:'y',years:'y'};
+ const add=(u,n)=>{if(u==='w')rel.d+=7*n;else if(u==='f')rel.d+=14*n;else rel[u]+=n};
+ const WD=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];const wdi=k=>{let x=WD.indexOf(k);if(x<0)x=WD.findIndex(d=>d.slice(0,3)===k);return x};
+ const MON=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+ let rest=s;const eat=re=>{const m=rest.match(re);if(m){rest=rest.slice(m[0].length).replace(/^[ ,]+/,'');return m}return null};let m;
+ while(rest.length){
+  if(m=eat(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ t](\d{1,2}):(\d{2})(?::(\d{2}))?)?/)){Y=+m[1];M=+m[2];D=+m[3];if(M<1||M>12||D>31)return false;if(m[4]){h=+m[4];mi=+m[5];se=+(m[6]||0)}else{h=mi=se=0}continue}
+  if(m=eat(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/)){M=+m[1];D=+m[2];Y=+m[3];if(M>12||D>31)return false;h=mi=se=0;continue}
+  if(m=eat(/^(\d{1,2})-(\d{1,2})-(\d{4})/)){D=+m[1];M=+m[2];Y=+m[3];if(M>12||D>31)return false;h=mi=se=0;continue}
+  if(m=eat(/^(\d{1,2}) (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* (\d{4})/)){D=+m[1];M=MON.indexOf(m[2])+1;Y=+m[3];h=mi=se=0;continue}
+  if(m=eat(/^(\d{1,2}):(\d{2})(?::(\d{2}))?( ?(am|pm))?/)){h=+m[1];mi=+m[2];se=+(m[3]||0);if(m[5]==='pm'&&h<12)h+=12;if(m[5]==='am'&&h===12)h=0;if(h>23||mi>59)return false;continue}
+  if(m=eat(/^now\b/))continue;
+  if(m=eat(/^(today|midnight)\b/)){h=mi=se=0;continue}
+  if(m=eat(/^noon\b/)){h=12;mi=se=0;continue}
+  if(m=eat(/^tomorrow\b/)){rel.d+=1;h=mi=se=0;continue}
+  if(m=eat(/^yesterday\b/)){rel.d-=1;h=mi=se=0;continue}
+  if(m=eat(/^(first|last) day of\b/)){dayOf=m[1];continue}
+  if(m=eat(/^([+-]?\d+) ?([a-z]+)( ago\b)?/)){const u=U[m[2]];if(!u)return false;let n=+m[1];if(m[3])n=-n;add(u,n);continue}
+  if(m=eat(/^(next|last|previous|this) ([a-z]+)/)){const x=wdi(m[2]);if(x>=0){wd={dir:m[1],x};h=mi=se=0;continue}const u=U[m[2]];if(!u)return false;add(u,m[1]==='next'?1:m[1]==='this'?0:-1);continue}
+  if(m=eat(/^([a-z]+)\b( (this|next|last) week)?/)){const x=wdi(m[1]);if(x>=0){if(m[3]){const curW=(bd(base).w+6)%7;rel.d+=((x+6)%7)-curW+(m[3]==='next'?7:m[3]==='last'?-7:0);h=mi=se=0;continue}wd={dir:'this',x};h=mi=se=0;continue}return false}
+  return false}
+ let t=Date.UTC(Y+rel.y,M-1+rel.m,dayOf?1:D,h+rel.h,mi+rel.i,se+rel.s);
+ if(dayOf==='last'){const d=new Date(t);t=Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0,d.getUTCHours(),d.getUTCMinutes(),d.getUTCSeconds())}
+ t+=(dayOf?rel.d:rel.d)*864e5;
+ if(wd){const cw=new Date(t).getUTCDay();let dl;if(wd.dir==='this')dl=(wd.x-cw+7)%7;else if(wd.dir==='next')dl=((wd.x-cw+7)%7)||7;else dl=-(((cw-wd.x+7)%7)||7);t+=dl*864e5}
+ return t/1000-420*60}
+function dtDiff(t1,t2){let inv=0;if(t2<t1){[t1,t2]=[t2,t1];inv=1}const a=bd(t1),b=bd(t2);let y=b.Y-a.Y,m=b.M-a.M,d=b.D-a.D,h=b.h-a.h,i=b.i-a.i,s=b.s-a.s;
+ if(s<0){s+=60;i--}if(i<0){i+=60;h--}if(h<0){h+=24;d--}if(d<0){d+=dim(a.Y,a.M);m--}if(m<0){m+=12;y--}return{y,m,d,h,i,s,invert:inv,days:Math.floor((t2-t1)/86400)}}
+function difFmt(f,o){return f.replace(/%([ymdhisaR%])/g,(_,k)=>k==='a'?o.days:k==='R'?(o.invert?'-':'+'):k==='%'?'%':o[k])}
+
+/* ===== snippets ===== */
+const SNIP={
+tz:String.raw`<?php
+// Letakkan di baris paling atas (atau di koneksi.php)
+date_default_timezone_set('Asia/Jakarta');
+
+echo date_default_timezone_get();   // Asia/Jakarta
+echo date('H:i T');                 // jam sekarang + WIB
+
+// Alternatif permanen: php.ini
+// date.timezone = Asia/Jakarta`,
+indo:String.raw`<?php
+date_default_timezone_set('Asia/Jakarta');
+
+function tanggal_indo($tanggal, $tampil_hari = true) {
+    $hari  = ['Minggu','Senin','Selasa','Rabu',
+              'Kamis','Jumat','Sabtu'];
+    $bulan = [1 => 'Januari','Februari','Maret','April',
+              'Mei','Juni','Juli','Agustus','September',
+              'Oktober','November','Desember'];
+
+    $ts  = strtotime($tanggal);
+    $str = date('j', $ts) . ' ' . $bulan[date('n', $ts)]
+         . ' ' . date('Y', $ts);
+
+    return $tampil_hari ? $hari[date('w', $ts)] . ', ' . $str
+                        : $str;
+}
+
+echo tanggal_indo('2026-12-02');        // Rabu, 2 Desember 2026
+echo tanggal_indo('2026-12-02', false); // 2 Desember 2026`,
+intl:String.raw`<?php
+$fmt = new IntlDateFormatter(
+    'id_ID',
+    IntlDateFormatter::FULL,     // gaya tanggal
+    IntlDateFormatter::NONE,     // tanpa jam
+    'Asia/Jakarta'
+);
+echo $fmt->format(new DateTime('2026-12-02'));
+// Rabu, 02 Desember 2026
+
+// Pola sendiri (ICU):
+$fmt->setPattern('EEEE, d MMMM yyyy');
+echo $fmt->format(time());`,
+mk:String.raw`<?php
+// 1. Jumlah hari dalam bulan Februari 2028
+echo date('t', mktime(0, 0, 0, 2, 1, 2028));
+
+// 2. Tanggal terakhir bulan ini: "hari ke-0 bulan depan"
+echo date('d-m-Y', mktime(0, 0, 0, date('n') + 1, 0, date('Y')));
+
+// 3. Validasi input tanggal dari form
+var_dump(checkdate(2, 29, 2025));  // tahun bukan kabisat
+var_dump(checkdate(2, 29, 2028));  // tahun kabisat
+
+// 4. Hari apa 17 Agustus 1945?
+echo date('l', mktime(0, 0, 0, 8, 17, 1945));`,
+diff:String.raw`<?php
+$lahir    = new DateTime('2005-08-17');
+$sekarang = new DateTime('today');
+$umur     = $lahir->diff($sekarang);
+
+echo "Umur: {$umur->y} tahun {$umur->m} bulan {$umur->d} hari\n";
+echo "Total: " . $umur->days . " hari\n";
+echo $umur->format('%y tahun, %m bulan, %d hari');
+
+// Cara lama (timestamp): kurang akurat untuk bulan/tahun
+$detik = time() - strtotime('2005-08-17');
+echo floor($detik / 86400) . " hari";`,
+cal:String.raw`<?php
+$bulan = $_GET['bulan'] ?? date('n');
+$tahun = $_GET['tahun'] ?? date('Y');
+
+$ts_awal    = mktime(0, 0, 0, $bulan, 1, $tahun);
+$jumlah_hari = date('t', $ts_awal);  // 28-31
+$hari_awal   = date('N', $ts_awal);  // 1=Senin ... 7=Minggu
+$nama_hari   = ['Sen','Sel','Rab','Kam','Jum','Sab','Min'];
+
+echo "<h3>" . date('F Y', $ts_awal) . "</h3>";
+echo "<table border='1'><tr>";
+foreach ($nama_hari as $h) echo "<th>$h</th>";
+echo "</tr><tr>";
+
+// sel kosong sebelum tanggal 1
+for ($i = 1; $i < $hari_awal; $i++) echo "<td></td>";
+
+for ($tgl = 1; $tgl <= $jumlah_hari; $tgl++) {
+    $hari_ke = ($tgl + $hari_awal - 2) % 7;   // 0..6
+    $hari_ini = ($tgl == date('j') && $bulan == date('n')
+                 && $tahun == date('Y'));
+    $kelas = $hari_ini ? "style='background:yellow'" : "";
+    echo "<td $kelas>$tgl</td>";
+    if ($hari_ke == 6) echo "</tr><tr>";  // ganti baris tiap Minggu
+}
+echo "</tr></table>";`,
+tzconv:String.raw`<?php
+$rapat = new DateTime('2026-12-10 09:00',
+                      new DateTimeZone('Asia/Jakarta'));
+
+$kota = ['Asia/Makassar', 'Asia/Jayapura', 'Asia/Tokyo',
+         'Europe/London', 'America/New_York'];
+
+foreach ($kota as $tz) {
+    $lokal = clone $rapat;
+    $lokal->setTimezone(new DateTimeZone($tz));
+    echo $tz . " : " . $lokal->format('D, d M H:i T') . "\n";
+}`,
+abs:String.raw`<?php
+date_default_timezone_set('Asia/Jakarta');
+
+$jam_masuk  = strtotime('08:00');
+$jam_datang = strtotime($_POST['jam']);   // contoh: "08:07"
+$toleransi  = 15 * 60;                     // 15 menit (detik)
+
+$selisih = $jam_datang - $jam_masuk;       // dalam detik
+$menit   = floor($selisih / 60);
+
+if ($selisih <= 0) {
+    $status = "Tepat waktu";
+} elseif ($selisih <= $toleransi) {
+    $status = "Terlambat $menit menit (masih toleransi)";
+} else {
+    $status = "Terlambat $menit menit, dicatat ALPA";
+}
+echo "Datang " . date('H:i', $jam_datang) . " : $status";`,
+ago:String.raw`<?php
+function waktu_lalu($waktu) {
+    $selisih = time() - strtotime($waktu);
+
+    if ($selisih < 60)     return "baru saja";
+    if ($selisih < 3600)   return floor($selisih / 60)    . " menit yang lalu";
+    if ($selisih < 86400)  return floor($selisih / 3600)  . " jam yang lalu";
+    if ($selisih < 604800) return floor($selisih / 86400) . " hari yang lalu";
+    return date('d M Y', strtotime($waktu));
+}
+
+// $row['created_at'] dari database, mis. "2026-12-02 07:58:10"
+echo waktu_lalu($row['created_at']);`,
+cd:String.raw`<?php
+$deadline = new DateTime('2026-12-15 23:59:59');
+$sekarang = new DateTime();
+
+if ($sekarang > $deadline) {
+    echo "⛔ Pengumpulan sudah DITUTUP";
+} else {
+    $sisa = $sekarang->diff($deadline);
+    echo "Sisa waktu: " . $sisa->format('%a hari %h jam %i menit');
+}
+
+// Nonaktifkan tombol upload jika lewat deadline:
+// <button <?= $sekarang > $deadline ? 'disabled' : '' ?>>Upload</button>`,
+sql:String.raw`CREATE TABLE pengumuman (
+  id          INT AUTO_INCREMENT PRIMARY KEY,
+  judul       VARCHAR(150),
+  tgl_acara   DATE,
+  created_at  DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+-- pengumuman 7 hari terakhir
+SELECT * FROM pengumuman
+WHERE created_at >= NOW() - INTERVAL 7 DAY
+ORDER BY created_at DESC;
+
+-- format langsung di MySQL
+SELECT judul, DATE_FORMAT(tgl_acara, '%d-%m-%Y') AS tgl
+FROM pengumuman;`,
+dbphp:String.raw`<?php
+include "koneksi.php";   // sudah berisi set timezone
+
+// SIMPAN: format standar database
+$sekarang = date('Y-m-d H:i:s');
+$acara    = date('Y-m-d', strtotime('+7 days'));
+$stmt = $conn->prepare("INSERT INTO pengumuman
+        (judul, tgl_acara, created_at) VALUES (?, ?, ?)");
+$stmt->bind_param("sss", $judul, $acara, $sekarang);
+$stmt->execute();
+
+// TAMPILKAN: format ulang untuk pengguna
+$res = $conn->query("SELECT * FROM pengumuman ORDER BY id DESC");
+while ($row = $res->fetch_assoc()) {
+    echo $row['judul'] . " | acara: "
+       . tanggal_indo($row['tgl_acara']) . " | "
+       . waktu_lalu($row['created_at']) . "\n";
+}`};
+$$('code[data-snip]').forEach(el=>{el.textContent=SNIP[el.dataset.snip];hl(el)});
+document.addEventListener('click',e=>{const b=e.target.closest('.copy');if(!b)return;const t=(b.closest('.codebox').querySelector('code')||{}).textContent||'';const done=()=>{b.textContent='✓ Tersalin';setTimeout(()=>b.textContent='Salin',1300)};try{navigator.clipboard.writeText(t).then(done).catch(()=>{})}catch(_){}});
+$$('.tabs').forEach(tb=>tb.addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;$$('button',tb).forEach(x=>x.classList.toggle('on',x===b));$$(`[data-pane="${tb.dataset.group}"]`).forEach(p=>p.classList.toggle('on',p.id===b.dataset.t))}));
+
+/* ===== example blocks (code + live output) ===== */
+const EX={
+ basic:{fn:'waktu_dasar.php',code:String.raw`<?php
+date_default_timezone_set('Asia/Jakarta');
+
+echo time() . "<br>";                     // timestamp
+echo date('d-m-Y') . "<br>";              // tanggal
+echo date('H:i:s') . "<br>";              // jam 24
+echo date('h:i A') . "<br>";              // jam 12 + AM/PM
+echo date('l, d F Y') . "<br>";           // nama hari & bulan
+echo date('D, d M Y H:i:s T') . "<br>";   // dengan zona
+echo date('Y-m-d H:i:s') . "<br>";        // format database
+echo date('d/m/Y', 0);                    // epoch`,out:()=>{const t=now();return[Math.floor(t),phpDate('d-m-Y',t),phpDate('H:i:s',t),phpDate('h:i A',t),phpDate('l, d F Y',t),phpDate('D, d M Y H:i:s T',t),phpDate('Y-m-d H:i:s',t),phpDate('d/m/Y',0)].join('\n')},live:1},
+ micro:{fn:'ukur_kecepatan.php',code:String.raw`<?php
+// microtime(true) = timestamp + pecahan detik (float)
+$mulai = microtime(true);
+
+$total = 0;
+for ($i = 0; $i < 1000000; $i++) {
+    $total += sqrt($i);
+}
+
+$selesai = microtime(true);
+$durasi  = $selesai - $mulai;
+
+echo "Mulai   : " . $mulai . "<br>";
+echo "Selesai : " . $selesai . "<br>";
+echo "Waktu eksekusi: " . round($durasi, 4) . " detik";`,out:()=>{const a=performance.now();let t=0;for(let i=0;i<1e6;i++)t+=Math.sqrt(i);const b=performance.now();const m=Date.now()/1000;return`Mulai   : ${(m-(b-a)/1000).toFixed(4)}\nSelesai : ${m.toFixed(4)}\nWaktu eksekusi: ${((b-a)/1000).toFixed(4)} detik\n<span class="c">(diukur sungguhan di browser Anda; klik ▶ untuk mengulang)</span>`},btn:'▶ Jalankan ulang'},
+ str:{fn:'strtotime.php',code:String.raw`<?php
+$hari_ini = date('Y-m-d');
+echo date('Y-m-d', strtotime('+1 day'))   . "<br>";  // besok
+echo date('Y-m-d', strtotime('-1 week'))  . "<br>";  // seminggu lalu
+echo date('Y-m-d', strtotime('next monday')) . "<br>";
+echo date('Y-m-d', strtotime('last day of this month')) . "<br>";
+echo date('Y-m-d', strtotime("$hari_ini +30 days")) . "<br>";
+echo date('Y-m-d H:i', strtotime('tomorrow 08:00')) . "<br>";
+
+var_dump(strtotime('besok'));   // bahasa Indonesia tidak dikenal`,out:()=>{const t=now();const f=x=>phpDate('Y-m-d',strtotime(x,t));return[f('+1 day'),f('-1 week'),f('next monday'),f('last day of this month'),f(phpDate('Y-m-d',t)+' +30 days'),phpDate('Y-m-d H:i',strtotime('tomorrow 08:00',t)),'bool(false)'].join('\n')}},
+ dt:{fn:'datetime.php',code:String.raw`<?php
+$tgl = new DateTime('2026-12-02 08:30');
+
+echo $tgl->format('l, d F Y H:i') . "<br>";
+
+$tgl->modify('+3 days');                 // seperti strtotime
+echo $tgl->format('Y-m-d') . "<br>";
+
+$tgl->add(new DateInterval('P1M'));      // + 1 bulan
+echo $tgl->format('Y-m-d') . "<br>";
+
+$tgl->sub(new DateInterval('PT2H30M'));  // - 2 jam 30 menit
+echo $tgl->format('Y-m-d H:i') . "<br>";
+
+$tgl->setDate(2027, 1, 1)->setTime(0, 0);
+echo $tgl->format('c');`,out:()=>{let t=mkts(2026,12,2,8,30);const o=[phpDate('l, d F Y H:i',t)];t=strtotime('+3 days',t);o.push(phpDate('Y-m-d',t));const b=bd(t);t=mkts(b.Y,b.M+1,b.D,b.h,b.i,b.s);o.push(phpDate('Y-m-d',t));t-=9000;o.push(phpDate('Y-m-d H:i',t));o.push(phpDate('c',mkts(2027,1,1)));return o.join('\n')}}};
+function renderEx(){$$('[data-ex]').forEach(box=>{const e=EX[box.dataset.ex];box.innerHTML=`<div class="codebox"><div class="cb-head"><span class="dots"><i></i><i></i><i></i></span><span class="fn">${e.fn}</span><button class="copy">Salin</button></div><pre><code class="language-php">${esc(e.code)}</code></pre></div><div class="outw"><div class="oh"><span>${e.live?'<span class="live-dot"></span>':''}Output di browser</span><span>localhost/${e.fn}${e.btn?` <button class="btn sm noprint" style="padding:2px 8px;font-size:11px;margin-left:6px" data-rerun="${box.dataset.ex}">${e.btn}</button>`:''}</span></div><div class="ob" data-out="${box.dataset.ex}"></div></div>`;hl(box.querySelector('code'))});updEx(true)}
+function updEx(all){$$('[data-out]').forEach(o=>{const e=EX[o.dataset.out];if(all||e.live)o.innerHTML=e.out()})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rerun]');if(b){const o=$(`[data-out="${b.dataset.rerun}"]`);o.innerHTML=EX[b.dataset.rerun].out()}});
+renderEx();
+
+/* ===== nav ===== */
+const slides=$$('.slide');let cur=-1;const hooks={};
+slides.forEach((s,n)=>{$$('.a',s).forEach((el,j)=>el.style.setProperty('--i',j));s.querySelector('.wrap').insertAdjacentHTML('beforeend',`<div class="pfoot"><span>Pemrograman Web I · Pertemuan 12 · Fungsi Waktu PHP · Rizki Muliono, S.Kom, M.Kom · Teknik Informatika UMA</span><span>${n+1} / ${slides.length}</span></div>`)});
+const idxOf=x=>typeof x==='number'?x:Math.max(0,slides.findIndex(s=>s.id===x));
+function go(x){const n=Math.max(0,Math.min(slides.length-1,idxOf(x)));if(n===cur)return;slides.forEach((s,i)=>{s.classList.remove('active','in');s.classList.toggle('left',i<n)});const s=slides[n];s.classList.add('active');s.scrollTop=0;void s.offsetWidth;s.classList.add('in');cur=n;
+ $('#counter').textContent=`${n+1} / ${slides.length}`;$('#progBar').style.width=(n+1)/slides.length*100+'%';$('#prevBtn').disabled=n===0;$('#nextBtn').disabled=n===slides.length-1;$$('#tocList button').forEach((b,i)=>b.classList.toggle('on',i===n));
+ const h='#slide-'+(n+1);if(location.hash!==h){try{history.replaceState(null,'',h)}catch(e){}}if(hooks[s.id])hooks[s.id]()}
+$('#prevBtn').onclick=()=>go(cur-1);$('#nextBtn').onclick=()=>go(cur+1);
+$('#prog').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();go(Math.floor((e.clientX-r.left)/r.width*slides.length))};
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select'))return;if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(cur+1)}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(cur-1)}else if(e.key==='Escape')closeToc()});
+let tx=0,ty=0;$('#stage').addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+$('#stage').addEventListener('touchend',e=>{if(e.target.closest('.tblwrap,pre,input,svg,table'))return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>70&&Math.abs(dy)<45)go(cur+(dx<0?1:-1))},{passive:true});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const v=b.dataset.go;go(/^\d+$/.test(v)?+v:v)});
+$('#tocList').innerHTML=slides.map((s,i)=>`<button data-i="${i}"><span class="no">${String(i+1).padStart(2,'0')}</span>${esc(s.dataset.title)}</button>`).join('');
+$('#tocList').onclick=e=>{const b=e.target.closest('button');if(b){go(+b.dataset.i);closeToc()}};
+const closeToc=()=>{$('#toc').classList.remove('on');$('#scrim').classList.remove('on')};$('#tocBtn').onclick=()=>{$('#toc').classList.add('on');$('#scrim').classList.add('on')};$('#tocClose').onclick=closeToc;$('#scrim').onclick=closeToc;
+window.addEventListener('hashchange',()=>{const m=location.hash.match(/^#slide-(\d+)$/);if(m)go(+m[1]-1)});
+$('#agenda').innerHTML=slides.slice(2).map((s,i)=>`<button class="chip" data-go="${s.id}"><span class="k">${String(i+1).padStart(2,'0')}</span>${esc(s.dataset.title)}</button>`).join('');
+
+/* cover clock + typer */
+(()=>{let t='';for(let i=0;i<60;i++){const a=i*6*Math.PI/180,r1=i%5?176:166,r2=184;t+=`<line x1="${220+r1*Math.sin(a)}" y1="${220-r1*Math.cos(a)}" x2="${220+r2*Math.sin(a)}" y2="${220-r2*Math.cos(a)}" stroke="${i%5?'rgba(140,150,220,.35)':'#e8eaf6'}" stroke-width="${i%5?1.5:3}"/>`}$('#ticks').innerHTML=t;
+ const L=["date('l, d F Y')","date('H:i:s')","strtotime('+1 week')","(new DateTime('2005-08-17'))->diff(new DateTime())->y","date('t', mktime(0,0,0,2,1,2028))"];const el=$('#typer');let i=0;
+ (async()=>{if(PRINT){el.textContent=L[0];return}while(1){const s=L[i++%L.length];for(let k=1;k<=s.length;k++){el.textContent=s.slice(0,k);await sleep(34)}await sleep(1500);for(let k=s.length;k>=0;k-=2){el.textContent=s.slice(0,k);await sleep(10)}await sleep(200)}})()})();
+function coverTick(){const b=bd(now());const rot=(id,deg)=>$(id).setAttribute('transform',`rotate(${deg} 220 220)`);rot('#hH',(b.h%12)*30+b.i/2);rot('#hM',b.i*6+b.s/10);rot('#hS',b.s*6);$('#cvTxt').textContent=phpDate('H:i:s T',now())}
+
+/* timestamp slide */
+let lastTs='';
+function tsTick(){const t=String(Math.floor(now()));const el=$('#tsBig');if(t!==lastTs){el.innerHTML=t.split('').map((c,i)=>`<span class="${c!==lastTs[i]?'tick':''}">${c}</span>`).join('');lastTs=t}
+ $('#tlNow').textContent=phpDate('Y',now());$('#zWIB').textContent=phpDate('H:i:s',now(),'Asia/Jakarta');$('#zWITA').textContent=phpDate('H:i:s',now(),'Asia/Makassar');$('#zWIT').textContent=phpDate('H:i:s',now(),'Asia/Jayapura')}
+function tsConv(){const v=$('#tsIn').value.trim();if(!/^-?\d+$/.test(v)){$('#tsOut').innerHTML='<span style="color:#d6334f">Masukkan angka bulat</span>';return}const t=+v;$('#tsOut').innerHTML=`date('l, d F Y H:i:s T', ${v})<br><span style="color:#7c5cff">→ ${phpDate('l, d F Y H:i:s T',t)}</span><br><span style="font-size:14px;color:#556">${tglIndo(t)} · UTC: ${phpDate('Y-m-d H:i:s',t,'UTC')}</span>`}
+$('#tsIn').addEventListener('input',tsConv);$$('[data-ts]').forEach(b=>b.onclick=()=>{$('#tsIn').value=b.dataset.ts==='now'?Math.floor(now()):b.dataset.ts;tsConv()});tsConv();
+
+/* format builder */
+(()=>{const G=[['Hari',[['d','tanggal 01–31'],['j','tanggal 1–31'],['D','Mon–Sun'],['l','Monday'],['N','1(Sen)–7'],['w','0(Min)–6'],['S','st/nd/rd/th'],['z','hari ke- (0–365)']]],['Minggu & Bulan',[['W','minggu ISO'],['F','January'],['M','Jan'],['m','01–12'],['n','1–12'],['t','jumlah hari']]],['Tahun',[['Y','2026'],['y','26'],['L','kabisat 1/0'],['o','tahun ISO']]],['Waktu',[['H','00–23'],['G','0–23'],['h','01–12'],['g','1–12'],['i','menit'],['s','detik'],['a','am/pm'],['A','AM/PM'],['v','milidetik'],['u','mikrodetik']]],['Zona',[['e','Asia/Jakarta'],['T','WIB'],['P','+07:00'],['O','+0700'],['Z','offset detik']]],['Lengkap',[['c','ISO 8601'],['r','RFC 2822'],['U','timestamp']]],['Pemisah',[['-','strip'],['/','garis miring'],[':','titik dua'],[' ','spasi'],[', ','koma'],['\\','escape']]]];
+ $('#fmtChips').innerHTML=G.map(g=>`<div class="fgrp"><div class="t">${g[0]}</div><div class="w">${g[1].map(c=>`<button class="chipf" data-c="${esc(c[0])}"><b>${c[0]===' '?'␣':esc(c[0])}</b><span>${c[1]}</span></button>`).join('')}</div></div>`).join('');
+ const pre=['d-m-Y','d/m/Y H:i','l, d F Y','D, d M Y H:i:s T','Y-m-d H:i:s','h:i A','\\H\\a\\r\\i \\k\\e-z \\t\\a\\h\\u\\n Y','c','r'];
+ $('#fmtPre').innerHTML='<span class="small mut">Preset:</span>'+pre.map(p=>`<button class="btn sm" data-p="${esc(p)}" style="font-family:var(--mono);font-size:11.5px">${esc(p.length>18?p.slice(0,16)+'…':p)}</button>`).join('');
+ const at=$('#fmtAt');const setAt=t=>{at.value=phpDate('Y-m-d\\TH:i:s',t)};setAt(now());
+ window.fmtUpd=()=>{const f=$('#fmtIn').value;let t=now();if(!$('#fmtLive').checked&&at.value){const m=at.value.match(/(\d+)-(\d+)-(\d+)T(\d+):(\d+)(?::(\d+))?/);if(m)t=mkts(+m[1],+m[2],+m[3],+m[4],+m[5],+(m[6]||0))}else setAt(t);
+  $('#fmtCode').innerHTML=`<span style="color:#82aaff">echo</span> <span style="color:#ffcb6b">date</span>(<span style="color:#c3e88d">'${esc(f)}'</span>);`;$('#fmtOut').textContent=phpDate(f,t)||'(kosong)'};
+ $('#fmtChips').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const i=$('#fmtIn');i.value+=b.dataset.c;fmtUpd();b.animate([{transform:'scale(1.15)'},{transform:'none'}],{duration:250})};
+ $('#fmtPre').onclick=e=>{const b=e.target.closest('[data-p]');if(b){$('#fmtIn').value=b.dataset.p;fmtUpd()}};
+ $('#fmtIn').addEventListener('input',fmtUpd);$('#fmtClr').onclick=()=>{$('#fmtIn').value='';fmtUpd()};$('#fmtLive').onchange=fmtUpd;at.addEventListener('input',()=>{$('#fmtLive').checked=false;fmtUpd()});fmtUpd()})();
+
+/* indo */
+(()=>{const inp=$('#indoIn');inp.value=phpDate('Y-m-d',now());
+ function upd(){const v=inp.value;if(!v)return;const[Y,M,D]=v.split('-').map(Number);const t=mkts(Y,M,D);const b=bd(t);
+  $('#indoOut').innerHTML=`<span class="c">// date('l, d F Y')</span>\n${phpDate('l, d F Y',t)}\n<span class="c">// tanggal_indo('${v}')</span>\n<b>${HARI[b.w]}, ${b.D} ${BULAN[b.M-1]} ${b.Y}</b>\n<span class="c">// tanggal_indo('${v}', false)</span>\n${b.D} ${BULAN[b.M-1]} ${b.Y}\n<span class="c">// IntlDateFormatter (id_ID, FULL)</span>\n${new Intl.DateTimeFormat('id-ID',{dateStyle:'full',timeZone:'UTC'}).format(new Date(Date.UTC(Y,M-1,D)))}\n<span class="c">// indeks array: date('w') = ${b.w}, date('n') = ${b.M}</span>`}
+ inp.addEventListener('input',upd);$$('[data-id]').forEach(b=>b.onclick=()=>{inp.value=b.dataset.id==='0'?phpDate('Y-m-d',now()):b.dataset.id;upd()});upd()})();
+
+/* strtotime playground */
+(()=>{const ex=['now','tomorrow','yesterday','+1 day','-3 days','+1 week 2 days','+2 hours 30 minutes','next monday','last friday','friday','monday this week','first day of next month','last day of this month','+1 month','2026-01-31 +1 month','last day of next month','tomorrow 08:00','2026-12-25','25 december 2026 19:00','01/02/2026','01-02-2026','3 days ago','next year','besok'];
+ $('#stEx').innerHTML=ex.map(x=>`<button data-x="${esc(x)}">${esc(x)}</button>`).join('');
+ function upd(){const v=$('#stIn').value;const t=strtotime(v,now());$('#stCode').innerHTML=`<span style="color:#ffcb6b">date</span>(<span style="color:#c3e88d">'l, d F Y H:i:s'</span>, <span style="color:#ffcb6b">strtotime</span>(<span style="color:#c3e88d">'${esc(v)}'</span>));`;
+  if(t===false){$('#stOut').innerHTML='<span style="color:#d6334f">strtotime() → false</span><br><span style="font-size:13px;color:#556">Ekspresi tidak dikenali. Tanpa pengecekan, date() akan menampilkan 01 January 1970.</span>';$('#stTs').textContent='';return}
+  $('#stOut').innerHTML=`${phpDate('l, d F Y H:i:s',t)}<br><span style="font-size:14px;color:#7c5cff">${tglIndo(t,true)}</span>`;$('#stTs').innerHTML=`timestamp: <span class="ic">${Math.floor(t)}</span> · selisih dari sekarang: <b>${((t-now())/86400).toFixed(2)} hari</b>`}
+ window.stUpd=upd;$('#stIn').addEventListener('input',upd);$('#stEx').onclick=e=>{const b=e.target.closest('[data-x]');if(b){$('#stIn').value=b.dataset.x;upd()}};upd()})();
+
+/* mktime */
+(()=>{function upd(){const g=id=>parseInt($('#'+id).value||'0',10);const[H,I,S,M,D,Y]=['mkH','mkI','mkS','mkM','mkD','mkY'].map(g);
+  const t=Date.UTC(Y,M-1,D,H,I,S)/1000-25200;const ok=M>=1&&M<=12&&D>=1&&D<=dim(Y,M);
+  $('#mkCode').innerHTML=`$ts = <span style="color:#ffcb6b">mktime</span>(${H}, ${I}, ${S}, <span style="color:#ffd27a">${M}</span>, <span style="color:#ffd27a">${D}</span>, ${Y});<br><span style="color:#ffcb6b">echo</span> <span style="color:#ffcb6b">date</span>(<span style="color:#c3e88d">'l, d F Y H:i:s'</span>, $ts);<br><span style="color:#ffcb6b">var_dump</span>(<span style="color:#ffcb6b">checkdate</span>(${M}, ${D}, ${Y}));`;
+  $('#mkOut').innerHTML=`${phpDate('l, d F Y H:i:s',t)}\n<span class="c">→ ${tglIndo(t,true)}</span>\nbool(${ok})${ok?'':`\n<span style="color:#d6334f">⚠ ${M}/${D}/${Y} bukan tanggal valid, mktime() menormalkannya menjadi ${phpDate('d-m-Y',t)}</span>`}`}
+ $$('.mk').forEach(i=>i.addEventListener('input',upd));$$('[data-mk]').forEach(b=>b.onclick=()=>{const[M,D,Y]=b.dataset.mk.split(',');$('#mkM').value=M;$('#mkD').value=D;$('#mkY').value=Y;upd()});upd();
+ const t=now(),b=bd(t);$('#mkTrick').innerHTML=[dim(2028,2),phpDate('d-m-Y',Date.UTC(b.Y,b.M,0)/1000-25200+86400*0),'bool(false)','bool(true)',phpDate('l',Date.UTC(1945,7,17)/1000-25200)].join('\n')})();
+
+/* DateInterval */
+(()=>{const st=$('#diStart');st.value=phpDate('Y-m-d\\TH:i:s',mkts(2026,12,2,8,30));let op='add';
+ function upd(){const g=id=>Math.max(0,parseInt($('#'+id).value||'0',10));const[Y,M,D,H,I,S]=['diY','diM','diD','diH','diI','diS'].map(g);
+  let spec='P'+(Y?Y+'Y':'')+(M?M+'M':'')+(D?D+'D':'');const tp=(H?H+'H':'')+(I?I+'M':'')+(S?S+'S':'');if(tp)spec+='T'+tp;if(spec==='P')spec='P0D';
+  const m=st.value.match(/(\d+)-(\d+)-(\d+)T(\d+):(\d+)(?::(\d+))?/);if(!m)return;const sg=op==='add'?1:-1;const t0=mkts(+m[1],+m[2],+m[3],+m[4],+m[5],+(m[6]||0));
+  const t1=Date.UTC(+m[1]+sg*Y,+m[2]-1+sg*M,+m[3]+sg*D,+m[4]+sg*H,+m[5]+sg*I,+(m[6]||0)+sg*S)/1000-25200;
+  $('#diCode').innerHTML=`$tgl = <span style="color:#c792ea">new</span> DateTime(<span style="color:#c3e88d">'${phpDate('Y-m-d H:i:s',t0)}'</span>);<br>$tgl-&gt;<span style="color:#ffcb6b">${op}</span>(<span style="color:#c792ea">new</span> DateInterval(<span style="color:#c3e88d">'${spec}'</span>));<br><span style="color:#82aaff">echo</span> $tgl-&gt;format(<span style="color:#c3e88d">'l, d F Y H:i:s'</span>);`;
+  $('#diOut').innerHTML=`<span class="c">// ${spec} = ${[Y&&Y+' tahun',M&&M+' bulan',D&&D+' hari',H&&H+' jam',I&&I+' menit',S&&S+' detik'].filter(Boolean).join(' ')||'0 hari'}</span>\n${phpDate('l, d F Y H:i:s',t1)}\n<span class="c">→ ${tglIndo(t1,true)}</span>`}
+ $$('.di').forEach(i=>i.addEventListener('input',upd));st.addEventListener('input',upd);$$('[data-op]').forEach(b=>b.onclick=()=>{op=b.dataset.op;$$('[data-op]').forEach(x=>x.classList.toggle('pri',x===b));upd()});upd();
+ let imm=false;function iu(){const c=imm?'DateTimeImmutable':'DateTime';$('#immCode').innerHTML=`$a = <span style="color:#c792ea">new</span> ${c}(<span style="color:#c3e88d">'2026-12-02'</span>);<br>$b = $a-&gt;modify(<span style="color:#c3e88d">'+1 day'</span>);<br><span style="color:#82aaff">echo</span> $a-&gt;format(<span style="color:#c3e88d">'d-m-Y'</span>);  <span style="color:#6a7199">// $a</span><br><span style="color:#82aaff">echo</span> $b-&gt;format(<span style="color:#c3e88d">'d-m-Y'</span>);  <span style="color:#6a7199">// $b</span>`;
+  $('#immOut').innerHTML=imm?'$a → 02-12-2026  <span style="color:#0a7a46">✔ tidak berubah</span>\n$b → 03-12-2026':'$a → <b style="color:#d6334f">03-12-2026  ⚠ ikut berubah!</b>\n$b → 03-12-2026\n<span class="c">modify() mengubah objek aslinya ($a dan $b objek yang sama)</span>'}
+ $('#immSw').onclick=()=>{imm=!imm;$('#immSw').classList.toggle('on',imm);iu()};iu()})();
+
+/* diff */
+(()=>{const A=$('#dfA'),B=$('#dfB');B.value=phpDate('Y-m-d',now());
+ function upd(){if(!A.value||!B.value)return;const pa=A.value.split('-').map(Number),pb=B.value.split('-').map(Number);const ta=mkts(...pa),tb=mkts(...pb);const d=dtDiff(ta,tb);
+  $('#dfCards').innerHTML=[['tahun',d.y,'#b9a8ff'],['bulan',d.m,'#86e6f2'],['hari',d.d,'#ffc47a']].map(x=>`<div class="stat" style="text-align:center"><div class="num" style="color:${x[2]};font-size:40px">${x[1]}</div>${x[0]} <span class="ic">$umur-&gt;${x[0]==='tahun'?'y':x[0]==='bulan'?'m':'d'}</span></div>`).join('');
+  $('#dfOut').innerHTML=`${difFmt('%R%y tahun, %m bulan, %d hari',d)}<br><span style="font-size:14px;color:#556">total ${d.days.toLocaleString('id-ID')} hari (%a) · ≈ ${(d.days*24).toLocaleString('id-ID')} jam · invert = ${d.invert}</span>`;
+  const bA=bd(ta);const nb=bd(tb);let nx=mkts(nb.Y,bA.M,bA.D);if(nx<tb)nx=mkts(nb.Y+1,bA.M,bA.D);const left=Math.round((nx-tb)/86400);
+  $('#dfBday').innerHTML=`🎂 Lahir hari <b>${HARI[bA.w]}</b>. Ulang tahun berikutnya: <b>${tglIndo(nx)}</b>, ${left===0?'<b>hari ini! 🎉</b>':`<b>${left} hari</b> lagi`}.`;
+  $('#dfPhp').innerHTML=`Umur: ${d.y} tahun ${d.m} bulan ${d.d} hari\nTotal: ${d.days} hari\n${difFmt('%y tahun, %m bulan, %d hari',d)}\n${Math.floor((tb-ta)/86400)} hari\n<span class="c">(dihitung dari ${A.value} sampai ${B.value})</span>`}
+ A.addEventListener('input',upd);B.addEventListener('input',upd);$$('[data-dfb]').forEach(b=>b.onclick=()=>{B.value=b.dataset.dfb==='today'?phpDate('Y-m-d',now()):b.dataset.dfb;upd()});upd()})();
+
+/* calendar */
+(()=>{let b=bd(now()),cm=b.M,cy=b.Y;
+ function draw(){const t=mkts(cy,cm,1);const n=dim(cy,cm);const N=bd(t).w||7;const td=bd(now());
+  $('#calTitle').textContent=`${BULAN[cm-1]} ${cy}`;$('#calInfo').innerHTML=`date('t') = <b>${n}</b> hari · date('N') tgl 1 = <b>${N}</b> (${HARI[N%7]}) · date('F Y') = ${phpDate('F Y',t)}`;
+  let h='<tr>'+['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map((x,i)=>`<th style="${i>4?'color:#ff8a9b':''}">${x}</th>`).join('')+'</tr><tr>';let k=0;
+  for(let i=1;i<N;i++){h+='<td class="e"></td>';k++}
+  for(let d=1;d<=n;d++){const col=(d+N-2)%7;const today=d===td.D&&cm===td.M&&cy===td.Y;h+=`<td class="${col>4?'we':''} ${today?'td':''}" style="animation-delay:${d*18}ms">${d}</td>`;if(col===6&&d<n)h+='</tr><tr>'}
+  $('#calTbl').innerHTML=h+'</tr>'}
+ $('#calPrev').onclick=()=>{cm--;if(cm<1){cm=12;cy--}draw()};$('#calNext').onclick=()=>{cm++;if(cm>12){cm=1;cy++}draw()};draw()})();
+
+/* world clock */
+const CITIES=[['Medan / Jakarta','Asia/Jakarta','🇮🇩'],['Makassar','Asia/Makassar','🇮🇩'],['Jayapura','Asia/Jayapura','🇮🇩'],['Tokyo','Asia/Tokyo','🇯🇵'],['Riyadh','Asia/Riyadh','🇸🇦'],['Amsterdam','Europe/Amsterdam','🇳🇱'],['London','Europe/London','🇬🇧'],['New York','America/New_York','🇺🇸']];
+$('#wcGrid').innerHTML=CITIES.map((c,i)=>`<div class="wclock" id="wc${i}"><div class="ic">${c[2]}</div><div class="cty">${c[0]}</div><div class="tm">--:--:--</div><div class="z"></div><div class="bar"></div></div>`).join('');
+function wcTick(){const t=now();CITIES.forEach((c,i)=>{const el=$('#wc'+i);const b=bd(t,c[1]);$('.tm',el).textContent=phpDate('H:i:s',t,c[1]);$('.z',el).textContent=phpDate('D d M · T (P)',t,c[1]);$('.bar',el).style.width=((b.h*60+b.i)/1440*100)+'%';el.classList.toggle('night',b.h<6||b.h>=18);$('.ic',el).textContent=(b.h<6||b.h>=18?'🌙 ':'☀️ ')+c[2]})}
+(()=>{$('#cvIn').value='2026-12-10T09:00';$('#cvFrom').innerHTML=CITIES.map(c=>`<option value="${c[1]}">${c[1]}</option>`).join('');
+ function upd(){const m=$('#cvIn').value.match(/(\d+)-(\d+)-(\d+)T(\d+):(\d+)/);if(!m)return;const tz=$('#cvFrom').value;const t=mkts(+m[1],+m[2],+m[3],+m[4],+m[5],0,tz);
+  $('#cvOut').innerHTML=`<span class="c">// rapat: ${m[1]}-${m[2]}-${m[3]} ${m[4]}:${m[5]} (${tz})</span>\n`+CITIES.filter(c=>c[1]!==tz).map(c=>`${c[1].padEnd(17)}: ${phpDate('D, d M H:i T',t,c[1])}`).join('\n')}
+ $('#cvIn').addEventListener('input',upd);$('#cvFrom').addEventListener('change',upd);upd()})();
+
+/* absensi */
+(()=>{const r=$('#absR');function upd(){const v=+r.value;const hh=Math.floor(v/60),mm=v%60;const jam=`${p2(hh)}:${p2(mm)}`;$('#absV').textContent=jam;const sel=(v-480)*60,men=Math.floor(sel/60);
+  let st,c;if(sel<=0){st='Tepat waktu';c='#0a7a46;background:#dcf7ea'}else if(sel<=900){st=`Terlambat ${men} menit (masih toleransi)`;c='#8a5a00;background:#fff1cc'}else{st=`Terlambat ${men} menit, dicatat ALPA`;c='#9b1530;background:#ffe1e6'}
+  $('#absOut').innerHTML=`<div class="outw"><div class="oh"><span>Output</span><span>POST jam=${jam}</span></div><div class="ob"><span class="c">$selisih = strtotime('${jam}') - strtotime('08:00') = ${sel} detik</span>\nDatang ${jam} : <span class="stbadge" style="color:${c}">${st}</span></div></div>
+  <div class="tline" style="height:54px"><div class="ax" style="top:22px;background:linear-gradient(90deg,#3ddc97 0 ${(480-420)/180*100}%,#ffd166 ${(480-420)/180*100}% ${(495-420)/180*100}%,#ff5d73 ${(495-420)/180*100}%)"></div><div class="pt" style="left:${(v-420)/180*100}%;top:2px"><i style="margin-top:12px;background:#7c5cff"></i>${jam}</div><div class="pt" style="left:33.3%;top:30px"><span class="mut">08:00</span></div><div class="pt" style="left:41.6%;top:30px"><span class="mut">08:15</span></div></div>`}
+ r.addEventListener('input',upd);$$('[data-abs]').forEach(b=>b.onclick=()=>{r.value=b.dataset.abs;upd()});upd()})();
+
+/* time ago */
+const POSTS=[['Andi','Ada yang sudah mengerjakan tugas strtotime? 🤔',35,'#7c5cff'],['Siti','Kalender PHP saya akhirnya jadi! 📅',60*14,'#16b3c9'],['Rizky','Jangan lupa set timezone Asia/Jakarta ya',3600*5,'#f29111'],['Dewi','Praktikum minggu lalu seru 🎉',86400*3,'#3ddc97'],['Fajar','Pengumuman lama',86400*12,'#ff5d73']].map(p=>({n:p[0],t:p[1],at:now()-p[2],c:p[3]}));
+function agoTxt(at){const s=Math.floor(now()-at);if(s<60)return'baru saja';if(s<3600)return Math.floor(s/60)+' menit yang lalu';if(s<86400)return Math.floor(s/3600)+' jam yang lalu';if(s<604800)return Math.floor(s/86400)+' hari yang lalu';return phpDate('d M Y',at)}
+function agoDraw(full){const f=$('#agoFeed');if(full||f.children.length!==POSTS.length){f.innerHTML=POSTS.slice().sort((a,b)=>b.at-a.at).map(p=>`<div class="post"><div class="av" style="background:${p.c}">${p.n[0]}</div><div><b>${esc(p.n)}</b> <small>· <span class="agot" data-at="${p.at}">${agoTxt(p.at)}</span> <span style="color:#aab">(${phpDate('Y-m-d H:i:s',p.at)})</span></small><div style="font-size:14px">${esc(p.t)}</div></div></div>`).join('');return}$$('.agot',f).forEach(s=>s.textContent=agoTxt(+s.dataset.at))}
+$('#agoAdd').onclick=()=>{const v=$('#agoIn').value.trim()||'Halo dari kelas Pemrograman Web I 👋';POSTS.push({n:'Anda',t:v,at:now(),c:'#5b7cff'});$('#agoIn').value='';agoDraw()};agoDraw();
+
+/* countdown */
+(()=>{const inp=$('#cdIn');inp.value=phpDate('Y-m-d\\TH:i',strtotime('+5 days 23:59',now()));let dl;const read=()=>{const m=inp.value.match(/(\d+)-(\d+)-(\d+)T(\d+):(\d+)/);dl=m?mkts(+m[1],+m[2],+m[3],+m[4],+m[5],59):now()};read();
+ inp.addEventListener('input',read);$('#cdTest').onclick=()=>{dl=now()+10;inp.value=phpDate('Y-m-d\\TH:i',dl)};
+ window.cdTick=()=>{const t=now();if(t>dl){$('#cdBox').innerHTML=['hari','jam','menit','detik'].map(x=>`<div><b style="color:#ff5d73">0</b><span>${x}</span></div>`).join('');$('#cdMsg').innerHTML='<div class="res-err" style="animation:none">⛔ Pengumpulan sudah DITUTUP. Tombol upload dinonaktifkan.</div>';return}
+  const d=dtDiff(t,dl);const tot=d.days;$('#cdBox').innerHTML=[[tot,'hari'],[d.h,'jam'],[d.i,'menit'],[d.s,'detik']].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+  $('#cdMsg').innerHTML=`<div class="outw"><div class="oh"><span>Output</span></div><div class="ob">Sisa waktu: ${tot} hari ${d.h} jam ${d.i} menit\n<span class="c">deadline: ${tglIndo(dl,true)}</span></div></div><button class="btn grn sm mt2">⬆ Upload tugas</button>`}})();
+
+/* db output */
+(()=>{const t=now();$('#dbOut').innerHTML=[['Kuis Fungsi Waktu',strtotime('+7 days',t),t-125],['Libur Natal',mkts(2026,12,25),t-3600*3],['Pengumpulan Proyek',strtotime('+14 days',t),t-86400*2]].map(r=>`${r[0]} | acara: ${tglIndo(r[1])} | ${agoTxt(r[2])}`).join('\n')+`\n<span class="c">// tersimpan: created_at = '${phpDate('Y-m-d H:i:s',t)}', tgl_acara = '${phpDate('Y-m-d',strtotime('+7 days',t))}'</span>`})();
+
+/* cheat */
+(()=>{const t=now();const C=[['time()','Timestamp sekarang (detik)',Math.floor(t)],["date('d-m-Y H:i')",'Format timestamp → teks',phpDate('d-m-Y H:i',t)],["mktime(0,0,0,12,25,2026)",'Timestamp dari komponen',Math.floor(mkts(2026,12,25))],["strtotime('+1 week')",'Teks relatif → timestamp',Math.floor(strtotime('+1 week',t))],["checkdate(2,30,2026)",'Validasi tanggal','false'],["date_default_timezone_set()",'Atur zona waktu','true'],['microtime(true)','Timestamp + mikrodetik',t.toFixed(4)],["new DateTime('today')",'Objek tanggal',phpDate('Y-m-d 00:00:00',t)],["->format('d/m/Y')",'Format objek DateTime',phpDate('d/m/Y',t)],["->modify('+1 month')",'Ubah objek (relatif)','objek berubah'],["new DateInterval('P1M2D')",'Rentang 1 bulan 2 hari','P1M2D'],['->diff($lain)','Selisih → DateInterval','%y, %m, %d, %a'],["->setTimezone(new DateTimeZone('UTC'))",'Konversi zona',phpDate('H:i',t,'UTC')+' UTC'],['DateTimeImmutable','DateTime yang tidak berubah','aman dari efek samping']];
+ $('#cheatBody').innerHTML=C.map(c=>`<tr><td>${esc(c[0])}</td><td>${c[1]}</td><td class="mono" style="font-size:12px;color:#c3e88d">${esc(c[2])}</td></tr>`).join('')})();
+
+/* quiz */
+(()=>{const Q=[['Unix timestamp adalah jumlah detik sejak…',['1 Januari 1900','1 Januari 1970 00:00:00 UTC','1 Januari 2000','Server pertama kali dinyalakan'],1,'Disebut Unix Epoch. time() mengembalikan jumlah detik sejak saat itu.'],
+ ["Output date('Y-m-d') untuk 2 Desember 2026 adalah…",['02-12-2026','2026-12-02','2026-02-12','12/02/2026'],1,'Y = tahun 4 digit, m = bulan 2 digit, d = tanggal 2 digit.'],
+ ['Karakter format untuk MENIT adalah…',['m','M','i','n'],2,'<span class="ic">i</span> = menit. <span class="ic">m</span> = bulan; kesalahan ini sangat sering terjadi!'],
+ ["Mengapa jam di aplikasi bisa selisih 7 jam dari jam WIB?",['Server rusak','Zona waktu belum diatur, sehingga memakai UTC','date() tidak akurat','Browser salah'],1,'Atur <span class="ic">date_default_timezone_set(\'Asia/Jakarta\')</span>.'],
+ ["strtotime('2026-01-31 +1 month') menghasilkan…",['28 Februari 2026','3 Maret 2026','31 Januari 2027','false'],1,'31 Februari tidak ada, sehingga meluap ke 3 Maret. Gunakan "last day of next month" bila butuh akhir bulan.'],
+ ['Urutan parameter mktime() yang benar…',['tahun, bulan, hari, jam, menit, detik','jam, menit, detik, bulan, hari, tahun','hari, bulan, tahun, jam, menit, detik','detik, menit, jam, hari, bulan, tahun'],1,'mktime(hour, minute, second, month, day, year), dengan bulan sebelum hari.'],
+ ['Cara paling tepat menghitung umur (tahun, bulan, hari)…',['(time() - lahir) / 31536000','DateTime::diff()','date("Y") - tahun lahir','strtotime("umur")'],1,'diff() memperhitungkan panjang bulan & tahun kabisat; membagi detik tidak akurat.'],
+ ["Apa arti DateInterval('PT2H30M')?",['2 hari 30 menit','2 jam 30 menit','2 bulan 30 menit','2 tahun 30 bulan'],1,'P = periode; T menandai bagian waktu, sehingga 2H = 2 jam dan 30M = 30 menit (M setelah T berarti menit).']];
+ let sc=0,an=0;const box=$('#quiz');function upd(){$('#qzScore').textContent=`${sc}/${Q.length}`;$('#qzRing').style.strokeDashoffset=314-314*sc/Q.length}
+ function r(){sc=0;an=0;upd();box.innerHTML=Q.map((q,i)=>`<div class="qq" data-q="${i}" style="animation:fadeUp .5s ${i*60}ms both"><div class="qt"><span class="hl mono">${i+1}.</span> ${q[0]}</div><div class="qo">${q[1].map((o,j)=>`<button data-o="${j}">${String.fromCharCode(65+j)}. ${esc(o)}</button>`).join('')}</div><div class="qx">💡 ${q[3]}</div></div>`).join('')}
+ box.onclick=e=>{const b=e.target.closest('[data-o]');if(!b||b.disabled)return;const qq=b.closest('.qq'),i=+qq.dataset.q,j=+b.dataset.o;$$('button',qq).forEach(x=>x.disabled=true);const ok=j===Q[i][2];b.classList.add(ok?'right':'wrong');if(!ok)$$('button',qq)[Q[i][2]].classList.add('right');qq.classList.add('done');if(ok)sc++;an++;upd();if(an===Q.length)setTimeout(()=>toast(sc===Q.length?'🏆 Sempurna!':`Skor ${sc}/${Q.length}`),400)};
+ $('#qzReset').onclick=r;r();window.__quizKey=()=>$$('.qq').forEach((qq,i)=>{$$('button',qq)[Q[i][2]].classList.add('right');qq.classList.add('done')})})();
+(()=>{let st={};try{st=JSON.parse(localStorage.getItem('pw1-p12-todo')||'{}')}catch(e){}$$('#todo input').forEach(c=>{c.checked=!!st[c.dataset.k];c.onchange=()=>{st[c.dataset.k]=c.checked;try{localStorage.setItem('pw1-p12-todo',JSON.stringify(st))}catch(e){}}})})();
+
+/* global ticker */
+function tick(){try{coverTick();tsTick();wcTick();updEx(false);if($('#fmtLive').checked)fmtUpd();agoDraw();cdTick()}catch(e){console.error(e)}}
+tick();setInterval(tick,1000);
+const m0=location.hash.match(/^#slide-(\d+)$/);go(m0?+m0[1]-1:0);
+</script>
+</body>
+</html>
