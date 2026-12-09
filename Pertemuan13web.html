@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pemrograman Web I · Pertemuan 13 · Query MySQL di Dalam PHP Loop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+
+:root{
+  --bg:#0b0d17;--panel:rgba(22,26,48,.78);--panel2:rgba(30,35,64,.7);--line:rgba(140,150,220,.16);
+  --txt:#e8eaf6;--mut:#9aa0c3;--php:#8892bf;--violet:#7c5cff;--blue:#5b7cff;--sql:#f29111;--teal:#16b3c9;
+  --ok:#3ddc97;--bad:#ff5d73;--warn:#ffd166;--r:16px;--mono:'JetBrains Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--txt);font-family:'Plus Jakarta Sans',system-ui,sans-serif;overflow:hidden}
+body{display:flex;flex-direction:column}
+::selection{background:rgba(124,92,255,.45)}
+code,kbd,.mono{font-family:var(--mono)}
+.bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.blob{position:absolute;border-radius:50%;filter:blur(90px);animation:float 18s ease-in-out infinite alternate}
+.b1{width:520px;height:520px;background:#7c5cff;top:-140px;left:-120px;opacity:.32}
+.b2{width:480px;height:480px;background:#f29111;bottom:-180px;right:-100px;animation-delay:-6s;opacity:.18}
+.b3{width:380px;height:380px;background:#16b3c9;top:40%;left:45%;animation-delay:-12s;opacity:.14}
+@keyframes float{0%{transform:translate(0,0) scale(1)}100%{transform:translate(90px,60px) scale(1.15)}}
+.grid{position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:48px 48px;-webkit-mask-image:radial-gradient(ellipse at center,#000 25%,transparent 75%);mask-image:radial-gradient(ellipse at center,#000 25%,transparent 75%);opacity:.45}
+.sym{position:absolute;bottom:0;font-family:var(--mono);color:rgba(168,176,224,.12);font-size:20px;animation:drift linear infinite;white-space:nowrap}
+@keyframes drift{from{transform:translateY(20vh) rotate(0)}to{transform:translateY(-120vh) rotate(20deg)}}
+
+header.top{position:relative;z-index:20;display:flex;align-items:center;gap:14px;padding:10px 20px;border-bottom:1px solid var(--line);background:rgba(11,13,23,.65);backdrop-filter:blur(12px)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px}
+.logo{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,var(--violet),var(--sql));display:grid;place-items:center;font-family:var(--mono);font-size:11px;font-weight:700;box-shadow:0 6px 20px rgba(124,92,255,.35)}
+.top .meta{color:var(--mut);font-size:13px}
+.sp{flex:1}
+.counter{font-family:var(--mono);font-size:13px;color:var(--mut)}
+.stage{position:relative;z-index:2;flex:1;overflow:hidden}
+.slide{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:30px 40px 50px;visibility:hidden;opacity:0;transform:translateX(50px);transition:opacity .45s,transform .6s cubic-bezier(.2,.8,.2,1),visibility 0s .6s}
+.slide.left{transform:translateX(-50px)}
+.slide.active{visibility:visible;opacity:1;transform:none;transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1)}
+.wrap{max-width:1200px;margin:0 auto}
+.a{opacity:0}
+.slide.in .a{animation:rise .75s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*85ms + 100ms)}
+@keyframes rise{from{opacity:0;transform:translateY(26px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.8);opacity:0}60%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.shake{animation:shake .45s}
+
+footer.nav{position:relative;z-index:20;display:flex;align-items:center;gap:14px;padding:10px 20px;border-top:1px solid var(--line);background:rgba(11,13,23,.65);backdrop-filter:blur(12px)}
+.prog{flex:1;height:6px;border-radius:6px;background:rgba(255,255,255,.07);overflow:hidden;cursor:pointer}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--violet),var(--teal),var(--sql));border-radius:6px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.hint{color:var(--mut);font-size:12px}
+.hint kbd{border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-size:11px;background:rgba(255,255,255,.05)}
+
+.btn{font:inherit;font-weight:600;font-size:14px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--txt);padding:9px 16px;border-radius:10px;cursor:pointer;transition:transform .2s,background .2s,box-shadow .2s;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.btn:hover{transform:translateY(-1px);background:rgba(255,255,255,.1)}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.pri{background:linear-gradient(135deg,var(--violet),var(--blue));border-color:transparent;box-shadow:0 6px 22px rgba(124,92,255,.35)}
+.btn.org{background:linear-gradient(135deg,#f29111,#ff6b3d);border-color:transparent;box-shadow:0 6px 22px rgba(242,145,17,.3)}
+.btn.grn{background:linear-gradient(135deg,#21b37a,#3ddc97);border-color:transparent;color:#06150e}
+.btn.red{background:linear-gradient(135deg,#e0405a,#ff5d73);border-color:transparent}
+.btn.sm{padding:6px 11px;font-size:12.5px;border-radius:8px}
+.btn.ghost{background:transparent}
+
+.kicker{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--sql);margin-bottom:10px}
+.kicker::before{content:"";width:22px;height:2px;background:currentColor;border-radius:2px}
+h1{font-size:clamp(40px,6.5vw,84px);line-height:1.02;font-weight:800;letter-spacing:-.03em}
+h2{font-size:clamp(26px,3.4vw,40px);line-height:1.12;font-weight:800;letter-spacing:-.02em;margin-bottom:10px}
+h3{font-size:18px;font-weight:700;margin-bottom:8px}
+.grad{background:linear-gradient(100deg,#b9a8ff 0%,#7c9cff 35%,#4fd1e0 65%,#ffb35c 100%);-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% 100%;animation:shine 8s linear infinite}
+@keyframes shine{to{background-position:200% 0}}
+.lead{font-size:17px;color:var(--mut);line-height:1.65;max-width:820px}
+p{line-height:1.65}
+.mut{color:var(--mut)}
+.small{font-size:13px}
+.hl{color:var(--sql);font-weight:700}
+.ic{font-family:var(--mono);font-size:.88em;background:rgba(124,92,255,.16);border:1px solid rgba(124,92,255,.25);padding:1px 6px;border-radius:6px;color:#cfc4ff}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px;backdrop-filter:blur(8px)}
+.card.tight{padding:14px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.g-sim{display:grid;grid-template-columns:1.35fr 1fr;gap:18px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.col{display:flex;flex-direction:column;gap:12px}
+.mt{margin-top:18px}.mt2{margin-top:10px}.mb{margin-bottom:16px}
+.head{margin-bottom:22px}
+
+/* code */
+.codebox{background:#090b16;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.cb-head{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.025)}
+.dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;background:#ff5f57}.dots i:nth-child(2){background:#febc2e}.dots i:nth-child(3){background:#28c840}
+.cb-head .fn{font-family:var(--mono);font-size:12px;color:var(--mut);flex:1}
+.copy{font:inherit;font-size:11.5px;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--mut);padding:3px 9px;border-radius:6px;cursor:pointer}
+.copy:hover{color:var(--txt)}
+pre{margin:0;padding:14px 16px;overflow:auto;font-family:var(--mono);font-size:12.8px;line-height:1.65;max-height:440px;color:#d7dbf5;tab-size:4}
+pre.short{max-height:280px}
+pre code{font-family:inherit;white-space:pre}
+.token.comment,.token.prolog{color:#6a7199;font-style:italic}
+.token.keyword,.token.important{color:#c792ea}
+.token.string,.token.attr-value{color:#c3e88d}
+.token.variable{color:#82aaff}
+.token.function{color:#ffcb6b}
+.token.number,.token.boolean,.token.constant{color:#f78c6c}
+.token.operator,.token.punctuation{color:#89ddff}
+.token.tag{color:#f07178}
+.token.attr-name{color:#ffcb6b}
+.token.delimiter{color:#ff7a90;font-weight:700}
+.token.class-name{color:#ffcb6b}
+.caret::after{content:"▋";color:var(--sql);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* tabs */
+.tabs{display:inline-flex;flex-wrap:wrap;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;margin-bottom:12px}
+.tabs button{font:inherit;font-size:13px;font-weight:600;color:var(--mut);background:transparent;border:0;padding:7px 13px;border-radius:9px;cursor:pointer;transition:.25s}
+.tabs button.on{background:linear-gradient(135deg,var(--violet),var(--blue));color:#fff;box-shadow:0 4px 14px rgba(124,92,255,.35)}
+.pane{display:none}.pane.on{display:block;animation:fadeUp .4s}
+
+/* forms */
+label.lb{display:block;font-size:12px;font-weight:600;color:var(--mut);margin:0 0 5px;letter-spacing:.03em}
+input.in,select.in,textarea.in{width:100%;font:inherit;font-size:14px;color:var(--txt);background:rgba(5,6,13,.6);border:1px solid var(--line);border-radius:10px;padding:9px 12px;outline:none;transition:border .2s,box-shadow .2s}
+input.in:focus,select.in:focus,textarea.in:focus{border-color:var(--violet);box-shadow:0 0 0 3px rgba(124,92,255,.22)}
+select.in option{background:#151829}
+textarea.in{font-family:var(--mono);font-size:13px;resize:vertical;min-height:110px;line-height:1.6}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* tables */
+.tblwrap{overflow-x:auto;border-radius:12px;border:1px solid var(--line)}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.tbl th{text-align:left;color:var(--mut);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.07em;padding:9px 11px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.03);white-space:nowrap}
+.tbl td{padding:9px 11px;border-bottom:1px solid rgba(255,255,255,.05);white-space:nowrap}
+.tbl tr:last-child td{border-bottom:0}
+.flashG{animation:flashG 1.8s}
+@keyframes flashG{0%,30%{background:rgba(61,220,151,.3)}100%{background:transparent}}
+.flashY{animation:flashY 1.8s}
+@keyframes flashY{0%,30%{background:rgba(255,209,102,.32)}100%{background:transparent}}
+
+/* console */
+.console{background:#05060d;border:1px solid var(--line);border-radius:12px;font-family:var(--mono);font-size:12.3px;line-height:1.6;padding:12px 14px;overflow:auto}
+.console .ln{animation:fadeUp .3s both;white-space:pre-wrap;word-break:break-word}
+.c-req{color:#82aaff}.c-php{color:#c792ea}.c-sql{color:#ffb35c}.c-ok{color:var(--ok)}.c-err{color:var(--bad)}.c-mut{color:#5d6390}.c-warn{color:var(--warn)}
+.res-err{color:var(--bad);font-family:var(--mono);font-size:13px;padding:10px 12px;border:1px solid rgba(255,93,115,.35);background:rgba(255,93,115,.08);border-radius:10px;animation:fadeUp .3s}
+.res-ok{color:var(--ok);font-family:var(--mono);font-size:13px;padding:10px 12px;border:1px solid rgba(61,220,151,.3);background:rgba(61,220,151,.07);border-radius:10px;animation:fadeUp .3s}
+.res-mut{color:var(--mut);font-family:var(--mono);font-size:12px;padding:8px 2px}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(124,92,255,.18);color:#cfc4ff;border:1px solid rgba(124,92,255,.3)}
+.badge.o{background:rgba(242,145,17,.15);color:#ffc47a;border-color:rgba(242,145,17,.35)}
+.badge.g{background:rgba(61,220,151,.13);color:#8ff0c4;border-color:rgba(61,220,151,.3)}
+.badge.r{background:rgba(255,93,115,.13);color:#ff9aaa;border-color:rgba(255,93,115,.3)}
+.badge.t{background:rgba(22,179,201,.14);color:#86e6f2;border-color:rgba(22,179,201,.32)}
+.note{border-left:3px solid var(--sql);background:rgba(242,145,17,.07);padding:11px 14px;border-radius:0 10px 10px 0;font-size:13.5px;line-height:1.6;color:#e6d9c6}
+.note.v{border-color:var(--violet);background:rgba(124,92,255,.08);color:#d9d3fa}
+.note.r{border-color:var(--bad);background:rgba(255,93,115,.08);color:#f5d0d6}
+.note.g{border-color:var(--ok);background:rgba(61,220,151,.07);color:#cdeedd}
+
+/* cover */
+.cover{min-height:100%;display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:30px}
+.pill{display:inline-flex;gap:8px;align-items:center;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);font-size:13px;color:var(--mut);margin-bottom:22px}
+.pill b{color:var(--txt)}
+.live{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(61,220,151,.6);animation:ping 1.8s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 10px rgba(61,220,151,0)}100%{box-shadow:0 0 0 0 rgba(61,220,151,0)}}
+.term{margin-top:26px;background:#05060d;border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-family:var(--mono);font-size:13.5px;min-height:52px;color:#c3e88d;max-width:640px}
+.term .pr{color:var(--violet)}
+.cover-art svg{width:100%;height:auto;filter:drop-shadow(0 30px 60px rgba(0,0,0,.4))}
+.flowline{stroke-dasharray:6 8;animation:dash 1.2s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-28}}
+.bob{animation:bob 4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.bob2{animation-delay:-1.3s}.bob3{animation-delay:-2.6s}
+@keyframes bob{50%{transform:translateY(-10px)}}
+
+.lect{display:flex;align-items:center;gap:12px;margin-top:22px;padding:10px 16px 10px 10px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.04);width:fit-content;max-width:100%}
+.lect .lav{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-weight:800;background:linear-gradient(135deg,var(--violet),var(--sql))}
+.lect b{display:block;font-size:15px}.lect span{font-size:12.5px;color:var(--mut)}
+/* objectives */
+.obj{display:flex;gap:14px;align-items:flex-start}
+.obj .n{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-family:var(--mono);background:linear-gradient(135deg,rgba(124,92,255,.35),rgba(22,179,201,.25));border:1px solid var(--line)}
+.agenda{display:flex;flex-wrap:wrap;gap:10px}
+.chip{font:inherit;font-size:13px;font-weight:600;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--txt);cursor:pointer;transition:.25s}
+.chip:hover{background:rgba(124,92,255,.2);border-color:rgba(124,92,255,.5);transform:translateY(-2px)}
+.chip .k{color:var(--sql);font-family:var(--mono);margin-right:6px}
+
+/* flow */
+.flowsvg{width:100%;height:auto}
+.node rect{fill:rgba(22,26,48,.95);stroke:rgba(140,150,220,.35);stroke-width:1.5}
+.node text{fill:var(--txt);font-family:'Plus Jakarta Sans';font-weight:700}
+.node .sub{fill:var(--mut);font-size:12px;font-weight:500}
+.node{transform-box:fill-box;transform-origin:center;transition:filter .3s}
+.node.pulse{animation:npulse .8s ease}
+.node.on rect{stroke:var(--sql);stroke-width:2.5}
+@keyframes npulse{40%{transform:scale(1.08)}}
+.fpath{fill:none;stroke:rgba(140,150,220,.25);stroke-width:2;stroke-dasharray:5 7}
+.fpath.lit{stroke:var(--sql);stroke-width:3;stroke-dasharray:none;filter:drop-shadow(0 0 6px rgba(242,145,17,.7))}
+.steps{list-style:none;display:flex;flex-direction:column;gap:6px;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:10px;font-size:13.5px;color:var(--mut);transition:.3s;border:1px solid transparent}
+.steps li::before{content:counter(s);flex:none;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:11px;font-weight:800;background:rgba(255,255,255,.06);font-family:var(--mono)}
+.steps li.on{color:var(--txt);background:rgba(242,145,17,.1);border-color:rgba(242,145,17,.35)}
+.steps li.on::before{background:var(--sql);color:#1a0f00}
+.steps li.done{color:#c9cdea}
+.steps li.done::before{background:rgba(61,220,151,.25);color:var(--ok)}
+.caption{min-height:48px;padding:12px 16px;border-radius:12px;background:rgba(5,6,13,.6);border:1px solid var(--line);font-family:var(--mono);font-size:13.5px;color:var(--warn)}
+
+/* flip cards */
+.flip{perspective:1100px;cursor:pointer;height:270px}
+.flip-in{position:relative;width:100%;height:100%;transition:transform .8s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.flip.on .flip-in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:var(--r);border:1px solid var(--line);padding:20px;display:flex;flex-direction:column;background:var(--panel)}
+.face.front{align-items:flex-start;justify-content:space-between;overflow:hidden}
+.face.front .big{font-size:96px;font-weight:800;line-height:.9;letter-spacing:-.05em}
+.face.back{transform:rotateY(180deg);gap:8px;font-size:13.5px}
+.face.back .kv{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed var(--line);padding:5px 0}
+.face.back .kv span:first-child{color:var(--mut)}
+.face .glow{position:absolute;width:180px;height:180px;border-radius:50%;filter:blur(50px);opacity:.45;right:-50px;top:-50px}
+.tap{font-size:12px;color:var(--mut)}
+
+/* tree */
+.tree{font-family:var(--mono);font-size:14px;line-height:2}
+.tree .it{display:flex;align-items:center;gap:8px;padding:2px 10px;border-radius:8px;cursor:pointer;transition:.2s}
+.tree .it:hover,.tree .it.on{background:rgba(124,92,255,.16)}
+.tree .ind{color:#4d5385}
+.xsteps{display:flex;flex-direction:column;gap:12px}
+.xs{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
+.xs .n{flex:none;width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--sql),#ff6b3d);display:grid;place-items:center;font-weight:800;font-size:13px;color:#1a0f00}
+
+/* schema */
+.schema{border-radius:14px;overflow:hidden;border:1px solid rgba(242,145,17,.4);background:rgba(10,12,24,.9)}
+.schema .sh{padding:10px 14px;background:linear-gradient(90deg,rgba(242,145,17,.3),rgba(242,145,17,.08));font-weight:800;font-family:var(--mono);display:flex;gap:8px;align-items:center}
+.schema .sc{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;border-top:1px solid rgba(255,255,255,.05);font-family:var(--mono);font-size:13px;cursor:pointer;transition:.2s}
+.schema .sc:hover,.schema .sc.on{background:rgba(242,145,17,.1)}
+.schema .sc .t{color:var(--mut);font-size:12px}
+
+/* connection */
+.consvg{width:100%;height:150px}
+#conLine{stroke:rgba(140,150,220,.35);stroke-width:3;stroke-dasharray:8 8;fill:none;transition:stroke .3s}
+.consvg.ok #conLine{stroke:var(--ok);animation:dash .8s linear infinite;filter:drop-shadow(0 0 6px rgba(61,220,151,.8))}
+.consvg.fail #conLine{stroke:var(--bad)}
+.consvg .xmark{opacity:0;transition:opacity .3s}
+.consvg.fail .xmark{opacity:1}
+.consvg .okmark{opacity:0;transition:opacity .3s}
+.consvg.ok .okmark{opacity:1}
+.outbox{min-height:60px;background:#fff;color:#111;border-radius:10px;padding:12px 14px;font-family:'Times New Roman',serif;font-size:15px;border:1px solid #ccc}
+.outbox .fatal{color:#b00;font-weight:700}
+
+/* cheat */
+.switch{display:inline-flex;align-items:center;gap:10px;cursor:pointer;user-select:none;font-weight:600;font-size:14px}
+.switch .tr{width:52px;height:28px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid var(--line);position:relative;transition:.3s}
+.switch .tr::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.35s cubic-bezier(.2,.8,.2,1)}
+.switch.on .tr{background:linear-gradient(135deg,var(--violet),var(--blue))}
+.switch.on .tr::after{left:27px}
+.fnc{display:inline-block;font-family:var(--mono);font-size:13px;color:#ffcb6b}
+.fnc.flipx{animation:flipx .5s both}
+@keyframes flipx{0%{transform:rotateX(90deg);opacity:0}100%{transform:none;opacity:1}}
+
+/* demo */
+.vars{font-family:var(--mono);font-size:12.5px;background:#05060d;border:1px solid var(--line);border-radius:10px;padding:10px 12px;line-height:1.7;min-height:60px;white-space:pre-wrap;word-break:break-word}
+.vars .k{color:#c3e88d}.vars .v{color:#ffcb6b}.vars .p{color:#89ddff}
+.inj{color:#fff;background:rgba(255,93,115,.45);border-radius:3px;padding:0 2px}
+.val{color:#1a0f00;background:#ffcb6b;border-radius:3px;padding:0 2px}
+.dbicon{display:inline-flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;border:1px solid rgba(242,145,17,.35);background:rgba(242,145,17,.08);font-weight:700;font-size:13px}
+.dbicon.bump{animation:pop .5s}
+.flyer{position:fixed;z-index:200;pointer-events:none;padding:6px 10px;border-radius:8px;background:linear-gradient(135deg,var(--sql),#ff6b3d);color:#1a0f00;font-family:var(--mono);font-size:12px;font-weight:700;box-shadow:0 8px 24px rgba(242,145,17,.5)}
+
+/* stepper */
+.rs tr.cur td{background:rgba(242,145,17,.18)}
+.rs tr.cur td:first-child{box-shadow:inset 3px 0 0 var(--sql)}
+.rs tr.done td{opacity:.45}
+.htmlout{background:#fff;color:#111;border-radius:10px;padding:10px;font-family:Arial,sans-serif;font-size:13px;min-height:80px;overflow-x:auto}
+.htmlout table{border-collapse:collapse;width:100%}
+.htmlout th,.htmlout td{border:1px solid #999;padding:4px 7px;text-align:left;white-space:nowrap}
+.htmlout th{background:#eee}
+.htmlout tr.new{animation:fadeUp .5s}
+.htmlout a{color:#0645ad}
+
+/* delete list */
+.dl{display:flex;flex-direction:column;gap:8px}
+.di{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line);transition:all .55s cubic-bezier(.6,0,.3,1);max-height:80px;overflow:hidden}
+.di .av{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:13px;background:linear-gradient(135deg,rgba(124,92,255,.5),rgba(22,179,201,.4))}
+.di .inf{flex:1;min-width:0}
+.di .inf b{display:block;font-size:14px}
+.di .inf span{font-size:12px;color:var(--mut);font-family:var(--mono)}
+.di.gone{transform:translateX(60px) scale(.9);opacity:0;max-height:0;padding-top:0;padding-bottom:0;margin-top:-8px;border-color:var(--bad);background:rgba(255,93,115,.2)}
+
+/* browser mock */
+.bw{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#f4f5fa;color:#1d2033;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.bw-bar{display:flex;align-items:center;gap:10px;padding:9px 12px;background:#1b1f36;border-bottom:1px solid var(--line)}
+.bw-url{flex:1;background:#0c0e1c;border-radius:8px;padding:6px 12px;font-family:var(--mono);font-size:12px;color:#aab;display:flex;gap:6px;align-items:center;overflow:hidden;white-space:nowrap}
+.bw-url .lock{color:var(--ok)}
+.bw-body{padding:18px;min-height:380px;max-height:520px;overflow:auto;position:relative}
+.bw-body h4{font-size:18px;font-weight:800;margin-bottom:4px}
+.bw .btn{color:#fff}
+.bw .tbl th{color:#5b6080;background:#e9ebf5;border-color:#d8dbea}
+.bw .tbl td{border-color:#e3e5f0}
+.bw .tblwrap{border-color:#d8dbea;background:#fff}
+.bw input.in,.bw select.in{background:#fff;color:#1d2033;border-color:#cfd3e6}
+.bw label.lb{color:#5b6080}
+.bw .alert{padding:9px 12px;border-radius:9px;font-size:13px;margin-bottom:12px;animation:fadeUp .4s}
+.bw .alert.ok{background:#dcf7ea;color:#0d6b43;border:1px solid #a9e8cb}
+.bw .alert.err{background:#ffe1e6;color:#9b1530;border:1px solid #f6b3c0}
+.lnk{font:inherit;font-size:12.5px;font-weight:700;border:0;background:none;cursor:pointer;padding:3px 6px;border-radius:6px}
+.lnk.e{color:#3b5bdb}.lnk.d{color:#d6334f}
+.lnk:hover{background:rgba(0,0,0,.06)}
+.loading{position:absolute;inset:0;background:rgba(244,245,250,.75);display:grid;place-items:center;font-family:var(--mono);font-size:12px;color:#556;opacity:0;pointer-events:none;transition:opacity .2s}
+.loading.on{opacity:1}
+.spin{width:26px;height:26px;border:3px solid #ccd;border-top-color:var(--violet);border-radius:50%;animation:sp .7s linear infinite;margin:0 auto 8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* bind game */
+.bg-item{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid var(--line);flex-wrap:wrap;transition:.3s}
+.bg-item code{flex:1;min-width:180px;font-size:13px}
+.tbtn{font:inherit;font-family:var(--mono);font-weight:700;width:36px;height:34px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--txt);cursor:pointer;transition:.2s}
+.tbtn.on{background:linear-gradient(135deg,var(--violet),var(--blue));border-color:transparent;transform:scale(1.06)}
+.bg-item.right{border-color:rgba(61,220,151,.5);background:rgba(61,220,151,.07)}
+.bg-item.wrong{border-color:rgba(255,93,115,.5);background:rgba(255,93,115,.07)}
+.bg-item .why{width:100%;font-size:12.5px;color:var(--mut);display:none}
+.bg-item.right .why,.bg-item.wrong .why{display:block;animation:fadeUp .3s}
+.typestr{font-family:var(--mono);font-size:28px;font-weight:800;letter-spacing:.2em;color:var(--sql);min-height:40px}
+.typestr span{display:inline-block;animation:pop .35s}
+
+/* login sim */
+.qbox{font-family:var(--mono);font-size:13px;line-height:1.7;background:#05060d;border:1px solid var(--line);border-radius:10px;padding:12px 14px;word-break:break-all;min-height:70px}
+.qbox .kw{color:#c792ea}
+
+/* quiz */
+.qz{display:flex;flex-direction:column;gap:14px}
+.qq{padding:18px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+.qq .qt{font-weight:700;margin-bottom:12px;line-height:1.5}
+.qo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.qo button{font:inherit;text-align:left;font-size:13.5px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--txt);cursor:pointer;transition:.2s}
+.qo button:hover:not(:disabled){background:rgba(124,92,255,.15);border-color:rgba(124,92,255,.45)}
+.qo button.right{background:rgba(61,220,151,.15);border-color:var(--ok);animation:pop .4s}
+.qo button.wrong{background:rgba(255,93,115,.15);border-color:var(--bad);animation:shake .4s}
+.qo button:disabled{cursor:default}
+.qx{display:none;margin-top:10px;font-size:13px;color:var(--mut);line-height:1.6}
+.qq.done .qx{display:block;animation:fadeUp .3s}
+.score{font-size:54px;font-weight:800;font-family:var(--mono)}
+.ring{width:150px;height:150px}
+
+/* misc */
+.check{display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer;font-size:14px}
+.check input{margin-top:3px;accent-color:var(--violet);width:16px;height:16px}
+.toc{position:fixed;top:0;right:0;bottom:0;width:340px;max-width:88vw;z-index:100;background:rgba(14,16,30,.97);border-left:1px solid var(--line);transform:translateX(100%);transition:transform .45s cubic-bezier(.2,.8,.2,1);padding:20px;overflow-y:auto;backdrop-filter:blur(14px)}
+.toc.on{transform:none}
+.toc button{display:flex;gap:12px;width:100%;text-align:left;font:inherit;font-size:14px;padding:10px 12px;border-radius:10px;border:0;background:transparent;color:var(--mut);cursor:pointer}
+.toc button:hover{background:rgba(255,255,255,.05);color:var(--txt)}
+.toc button.on{background:rgba(124,92,255,.18);color:var(--txt)}
+.toc button .no{font-family:var(--mono);color:var(--sql);width:24px;flex:none}
+.scrim{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:.3s}
+.scrim.on{opacity:1;pointer-events:auto}
+.modal-bg{position:fixed;inset:0;z-index:300;background:rgba(5,6,13,.65);display:none;place-items:center;backdrop-filter:blur(4px)}
+.modal-bg.on{display:grid}
+.modal{width:min(420px,90vw);background:#161a31;border:1px solid var(--line);border-radius:16px;padding:22px;animation:pop .35s}
+.modal .mt-ic{font-size:30px;margin-bottom:8px}
+.toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%) translateY(20px);z-index:400;padding:10px 18px;border-radius:12px;background:#1d2240;border:1px solid var(--line);font-size:14px;opacity:0;transition:.35s;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.sumc{padding:18px;border-radius:14px;border:1px solid var(--line);background:var(--panel);position:relative;overflow:hidden}
+.sumc .L{font-size:44px;font-weight:800;line-height:1}
+.sumc .glow{position:absolute;width:140px;height:140px;border-radius:50%;filter:blur(45px);opacity:.35;right:-40px;bottom:-40px}
+.exch{display:flex;flex-wrap:wrap;gap:6px}
+.exch button{font:inherit;font-family:var(--mono);font-size:11.5px;padding:5px 9px;border-radius:7px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:#c9cdea;cursor:pointer}
+.exch button:hover{background:rgba(242,145,17,.15);border-color:rgba(242,145,17,.4)}
+
+@media (max-width:980px){
+  .g2,.g3,.g-sim,.cover{grid-template-columns:1fr}
+  .g4{grid-template-columns:1fr 1fr}
+  .slide{padding:22px 16px 40px}
+  .top .meta,.hint{display:none}
+  .qo{grid-template-columns:1fr}
+  .cover-art{order:-1;max-width:460px}
+}
+@media (max-width:560px){.g4,.fgrid{grid-template-columns:1fr}.face.front .big{font-size:72px}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+
+.lect{display:flex;align-items:center;gap:12px;margin-top:22px;padding:10px 16px 10px 10px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.04);width:fit-content;max-width:100%}
+.lect .lav{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-weight:800;background:linear-gradient(135deg,var(--violet),var(--sql))}
+.lect b{display:block;font-size:15px}.lect span{font-size:12.5px;color:var(--mut)}
+.ex{display:grid;grid-template-columns:1.15fr 1fr;gap:14px;align-items:stretch}
+.outw{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#fff;color:#1d2033;display:flex;flex-direction:column}
+.outw .oh{background:#1b1f36;color:#aab;font-family:var(--mono);font-size:11.5px;padding:7px 12px;display:flex;justify-content:space-between}
+.outw .ob{padding:12px 14px;font-family:var(--mono);font-size:13px;line-height:1.75;white-space:pre-wrap;word-break:break-word;flex:1}
+.outw .ob .c{color:#8a8fa8}
+.live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#3ddc97;margin-right:5px;animation:ping 1.6s infinite}
+.bigclock{font-family:var(--mono);font-size:clamp(34px,5vw,64px);font-weight:800;letter-spacing:.02em;line-height:1}
+.ts{font-family:var(--mono);font-size:clamp(28px,4.4vw,54px);font-weight:800;color:#ffd27a;letter-spacing:.06em}
+.ts span{display:inline-block;transition:transform .25s}
+.ts span.tick{animation:tick .35s}
+@keyframes tick{0%{transform:translateY(-8px);color:#fff}100%{transform:none}}
+.chipf{font:inherit;font-family:var(--mono);font-size:12px;padding:6px 9px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--txt);cursor:pointer;transition:.2s;text-align:left}
+.chipf b{color:#ffd27a;margin-right:5px}.chipf span{color:var(--mut);font-family:'Plus Jakarta Sans';font-size:11px}
+.chipf:hover{border-color:rgba(124,92,255,.6);background:rgba(124,92,255,.15);transform:translateY(-1px)}
+.fgrp{margin-bottom:10px}.fgrp .t{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--sql);margin-bottom:5px}
+.fgrp .w{display:flex;flex-wrap:wrap;gap:5px}
+.result{font-family:var(--mono);font-size:22px;font-weight:700;padding:14px 16px;border-radius:12px;background:#fff;color:#1d2033;min-height:58px;word-break:break-word;animation:fadeUp .3s}
+.cal{width:100%;border-collapse:separate;border-spacing:5px}
+.cal th{font-size:12px;color:var(--mut);font-weight:700;padding:4px}
+.cal td{height:48px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid var(--line);text-align:center;font-family:var(--mono);font-weight:700;font-size:15px;animation:pop .35s both}
+.cal td.we{color:#ff8a9b}.cal td.td{background:linear-gradient(135deg,var(--violet),var(--blue));color:#fff;border-color:transparent;box-shadow:0 6px 18px rgba(124,92,255,.45)}
+.cal td.e{background:transparent;border-color:transparent}
+.wclock{padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--panel);text-align:center;position:relative;overflow:hidden}
+.wclock .cty{font-weight:700;font-size:13.5px}.wclock .tm{font-family:var(--mono);font-size:26px;font-weight:800;margin:4px 0}.wclock .z{font-size:11.5px;color:var(--mut);font-family:var(--mono)}
+.wclock .bar{position:absolute;left:0;bottom:0;height:4px;background:linear-gradient(90deg,#ffb020,#7c5cff)}
+.wclock.night{background:rgba(20,24,52,.9)}.wclock .ic{font-size:20px}
+.tline{position:relative;height:70px;margin:10px 0}
+.tline .ax{position:absolute;left:0;right:0;top:34px;height:3px;background:linear-gradient(90deg,#5b7cff,#ffb020,#ff5d73)}
+.tline .pt{position:absolute;top:18px;transform:translateX(-50%);text-align:center;font-family:var(--mono);font-size:11px}
+.tline .pt i{display:block;width:13px;height:13px;border-radius:50%;margin:10px auto 6px;background:#fff;box-shadow:0 0 0 4px rgba(124,92,255,.4)}
+.cd{display:flex;gap:10px;flex-wrap:wrap}
+.cd div{min-width:84px;padding:12px 10px;border-radius:14px;background:linear-gradient(180deg,#1d2240,#11142a);border:1px solid var(--line);text-align:center}
+.cd b{display:block;font-family:var(--mono);font-size:38px;line-height:1.1}.cd span{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
+.feed{display:flex;flex-direction:column;gap:8px}
+.post{display:flex;gap:10px;padding:10px 12px;border-radius:12px;background:#fff;color:#1d2033;animation:fadeUp .4s}
+.post .av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;flex:none}
+.post small{color:#7a7f99;font-size:12px}
+.stbadge{display:inline-block;padding:8px 14px;border-radius:10px;font-weight:800;font-size:16px;animation:pop .4s}
+.zone{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.zone div{padding:12px;border-radius:12px;text-align:center;border:1px solid var(--line)}
+.zone b{display:block;font-size:20px;font-family:var(--mono)}
+.mini{font-size:12px;color:var(--mut)}
+.tblx td,.tblx th{padding:7px 9px;font-size:12.8px}
+.tblx td:first-child{font-family:var(--mono);color:#ffd27a;font-weight:700}
+.pit{padding:12px 14px;border-radius:12px;border:1px solid rgba(255,93,115,.35);background:rgba(255,93,115,.06)}
+.pit b{color:#ff9aaa}.pit .ok{color:#3ddc97}
+@media (max-width:980px){.ex{grid-template-columns:1fr}.zone{grid-template-columns:1fr}}
+@media print{
+  @page{size:A4 landscape;margin:0}
+  html,body{height:auto!important;overflow:visible!important;background:#0b0d17!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{display:block}
+  header.top,footer.nav,.toc,.scrim,.toast,.bg,.modal-bg,.noprint{display:none!important}
+  .stage{overflow:visible!important}
+  .slide{position:relative!important;inset:auto!important;visibility:visible!important;opacity:1!important;transform:none!important;overflow:visible!important;break-after:page;page-break-after:always;padding:26px 34px!important;min-height:100vh;background:radial-gradient(ellipse at top left,rgba(124,92,255,.18),transparent 55%),#0b0d17}
+  .a{opacity:1!important;animation:none!important}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .card,.codebox,.outw,.ex,.qq{break-inside:avoid}
+  .caret::after{display:none}
+  pre{max-height:none!important;overflow:visible!important}
+  .pfoot{display:flex!important}
+  .pane{display:block!important;margin-bottom:14px}
+  .slide{min-height:0}
+}
+.pfoot{display:none;justify-content:space-between;margin-top:14px;font-size:11px;color:var(--mut);border-top:1px solid var(--line);padding-top:6px}
+
+.qlog{background:#05060d;border:1px solid var(--line);border-radius:12px;font-family:var(--mono);font-size:11.5px;line-height:1.55;padding:10px 12px;height:200px;overflow:auto}
+.qlog .q{animation:fadeUp .25s both;white-space:pre-wrap;word-break:break-word}.qlog .q b{color:#ffb35c;font-weight:500}.qlog .q i{color:#6a7199;font-style:normal}
+.qstat{display:flex;gap:10px;flex-wrap:wrap}
+.qstat div{flex:1;min-width:110px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel)}
+.qstat b{display:block;font-family:var(--mono);font-size:26px;line-height:1.1}.qstat span{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.seg3{display:inline-flex;gap:4px;padding:4px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);flex-wrap:wrap}
+.seg3 button{font:inherit;font-size:12.5px;font-weight:700;color:var(--mut);background:transparent;border:0;padding:7px 12px;border-radius:9px;cursor:pointer}
+.seg3 button.on{background:linear-gradient(135deg,var(--violet),var(--blue));color:#fff}
+.seg3 button.bad.on{background:linear-gradient(135deg,#e0405a,#ff5d73)}.seg3 button.good.on{background:linear-gradient(135deg,#21b37a,#3ddc97);color:#06150e}
+.race{display:flex;flex-direction:column;gap:10px}
+.rrow{display:grid;grid-template-columns:200px 1fr 110px;gap:10px;align-items:center;font-size:13px}
+.rbar{height:22px;border-radius:8px;background:rgba(255,255,255,.06);overflow:hidden;position:relative}
+.rbar i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:8px}
+.rrow b{font-family:var(--mono);text-align:right}
+.htmlx{background:#fff;color:#1d2033;border-radius:10px;padding:12px 14px;font-family:Arial,sans-serif;font-size:13px;overflow:auto}
+.htmlx h4{font-size:14px;margin:8px 0 4px;color:#1d2033}.htmlx h4:first-child{margin-top:0}
+.htmlx ul{margin:0 0 4px 18px}.htmlx li{margin:1px 0}
+.htmlx table{border-collapse:collapse;width:100%}.htmlx th,.htmlx td{border:1px solid #bbb;padding:4px 7px;text-align:left;white-space:nowrap}.htmlx th{background:#eef}
+.htmlx .new{animation:fadeUp .4s both}
+.htmlx .hi{background:#fff3c4}
+.pager{display:flex;gap:5px;flex-wrap:wrap}.pager button{font:inherit;min-width:34px;padding:6px 10px;border-radius:8px;border:1px solid #c9cde0;background:#fff;color:#334;cursor:pointer;font-weight:700}.pager button.on{background:#326ce5;color:#fff;border-color:#326ce5}
+.bigq{font-family:var(--mono);font-size:44px;font-weight:800;line-height:1}
+.chartbox canvas{width:100%;height:auto;display:block}
+@media print{.qlog{height:auto!important;max-height:none!important;overflow:visible!important}.htmlx{max-height:none!important}}
+.bugline{background:rgba(255,93,115,.25)!important;outline:1px solid rgba(255,93,115,.6)}
+</style>
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-markup.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-clike.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-markup-templating.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-php.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-sql.min.js"></script>
+</head>
+<body>
+<div class="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="grid"></div><div id="syms"></div></div>
+<header class="top">
+  <div class="brand"><div class="logo">🔁</div><span>Pemrograman Web I</span></div>
+  <span class="meta">Pertemuan 13 · Query MySQL di Dalam PHP Loop · Teknik Informatika UMA</span>
+  <div class="sp"></div><span class="counter" id="counter"></span>
+  <button class="btn sm" id="tocBtn">☰ Daftar Materi</button>
+</header>
+<main class="stage" id="stage">
+
+<!-- COVER -->
+<section class="slide" id="s-cover" data-title="Pembuka">
+  <div class="wrap cover">
+    <div>
+      <div class="pill a"><span class="live"></span><b>Pertemuan 13</b> · Pemrograman Web I</div>
+      <h1 class="a">Query MySQL <span class="grad">di Dalam Loop</span></h1>
+      <h2 class="a" style="font-weight:600;color:var(--mut);margin-top:12px">Perulangan + database: <span style="color:var(--txt)">benar, cepat, dan aman</span></h2>
+      <p class="lead a" style="margin-top:14px">Menampilkan data bertingkat (kategori → produk), rekap nilai, menyimpan banyak data sekaligus… Semua membutuhkan <b>loop</b> dan <b>query</b>. Kita akan belajar kapan query di dalam loop wajar, kapan menjadi <b>bencana performa (N+1)</b>, dan cara memperbaikinya. Setiap contoh memiliki <b>query log</b> yang menghitung jumlah query.</p>
+      <div class="term a"><span class="pr">php&gt; </span><span id="typer"></span><span class="caret"></span></div>
+      <div class="lect a"><div class="lav">RM</div><div><b>Rizki Muliono, S.Kom, M.Kom</b><span>Teknik Informatika · Universitas Medan Area</span></div></div>
+      <div class="row a mt noprint"><button class="btn pri" data-go="1">Mulai Belajar →</button><button class="btn" data-go="s-n1">Langsung ke Masalah N+1</button></div>
+    </div>
+    <div class="cover-art a">
+      <svg viewBox="0 0 460 440" xmlns="http://www.w3.org/2000/svg">
+        <g class="bob"><rect x="40" y="40" width="170" height="70" rx="14" fill="#1d2240" stroke="#7c5cff" stroke-width="2"/><text x="125" y="72" text-anchor="middle" fill="#cfc4ff" font-family="JetBrains Mono" font-size="15" font-weight="700">foreach (...)</text><text x="125" y="94" text-anchor="middle" fill="#9aa0c3" font-family="JetBrains Mono" font-size="11">PHP loop</text></g>
+        <g class="bob bob2"><path d="M290 60 v70 a60 18 0 0 0 120 0 v-70" fill="#1a1d36" stroke="#f29111" stroke-width="2"/><ellipse cx="350" cy="60" rx="60" ry="18" fill="#232850" stroke="#f29111" stroke-width="2"/><text x="350" y="112" text-anchor="middle" fill="#ffc47a" font-family="JetBrains Mono" font-size="13" font-weight="700">MySQL</text></g>
+        <g id="cvq"></g>
+        <path d="M210 75 C 250 75, 250 90, 290 90" stroke="#ff5d73" stroke-width="2.5" fill="none" class="flowline"/>
+        <rect x="40" y="250" width="380" height="150" rx="16" fill="#11142a" stroke="rgba(140,150,220,.3)"/>
+        <text x="60" y="282" fill="#ff8a9b" font-family="JetBrains Mono" font-size="14">❌ 1 + N query  →  101 query</text>
+        <text x="60" y="318" fill="#3ddc97" font-family="JetBrains Mono" font-size="14">✅ JOIN          →    1 query</text>
+        <text x="60" y="354" fill="#ffd27a" font-family="JetBrains Mono" font-size="14">⚡ batch INSERT  →  100× lebih cepat</text>
+        <text x="60" y="385" fill="#9aa0c3" font-family="JetBrains Mono" font-size="11">hasil simulasi di materi ini</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- GOAL -->
+<section class="slide" id="s-goal" data-title="Tujuan & Peta Materi">
+  <div class="wrap">
+    <div class="head"><div class="kicker a">Capaian Pembelajaran</div><h2 class="a">Setelah pertemuan ini, Anda mampu…</h2></div>
+    <div class="g2">
+      <div class="col">
+        <div class="card obj a"><div class="n">1</div><div><h3>Menampilkan hasil query dengan loop</h3><p class="mut small"><span class="ic">while</span> + <span class="ic">fetch_assoc()</span>, <span class="ic">foreach</span> + <span class="ic">fetch_all()</span>.</p></div></div>
+        <div class="card obj a"><div class="n">2</div><div><h3>Mengenali &amp; memperbaiki masalah N+1</h3><p class="mut small">Query di dalam loop vs <span class="ic">JOIN</span> vs <span class="ic">WHERE IN</span> + pengelompokan array.</p></div></div>
+        <div class="card obj a"><div class="n">3</div><div><h3>Menulis INSERT/UPDATE berulang secara efisien</h3><p class="mut small">Prepared statement sekali, multi-row INSERT, transaksi.</p></div></div>
+        <div class="card obj a"><div class="n">4</div><div><h3>Membuat laporan bertingkat</h3><p class="mut small">Nested loop, pivot rekap nilai, pagination, dan menghindari bug klasik.</p></div></div>
+      </div>
+      <div class="card a"><h3>🗺️ Peta Materi <span class="mut small" style="font-weight:500">(klik untuk lompat)</span></h3><div class="agenda mt2" id="agenda"></div>
+        <div class="note v mt">🧮 Database simulasi: <span class="ic">kategori</span> (6), <span class="ic">produk</span> (18), <span class="ic">mahasiswa</span> (6), <span class="ic">matkul</span> (4), <span class="ic">nilai</span> (24). Waktu query disimulasikan: ±1,5 ms per query (perjalanan PHP ⇄ MySQL).</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- LOOP BASIC -->
+<section class="slide" id="s-loop" data-title="Loop Dasar Hasil Query">
+  <div class="wrap">
+    <div class="head"><div class="kicker a">01 · Dasar</div><h2 class="a">Dua cara me-loop hasil query</h2><p class="lead a">Query dijalankan <b>sekali</b>, lalu PHP mengambil baris-barisnya satu per satu di dalam loop. Ini pola yang <b>benar</b> dan paling sering dipakai.</p></div>
+    <div class="row a mb"><div class="seg3" id="lpSeg"><button class="on" data-v="while">while + fetch_assoc()</button><button data-v="foreach">foreach + fetch_all()</button></div><button class="btn sm org noprint" id="lpRun">▶ Jalankan</button></div>
+    <div class="g2" style="grid-template-columns:1.1fr 1fr">
+      <div class="codebox a"><div class="cb-head"><span class="dots"><i></i><i></i><i></i></span><span class="fn">produk.php</span><button class="copy">Salin</button></div><pre><code class="language-php" id="lpCode"></code></pre></div>
+      <div class="col a">
+        <div class="outw"><div class="oh"><span>Output di browser</span><span>localhost/produk.php</span></div><div class="htmlx" id="lpOut" style="border-radius:0"></div></div>
+        <div class="qlog" id="lpLog" style="height:110px"></div>
+        <div class="note small" id="lpNote"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- N+1 -->
+<section class="slide" id="s-n1" data-title="Masalah N+1: Query di Dalam Loop">
+  <div class="wrap" style="max-width:1280px">
+    <div class="head"><div class="kicker a" style="color:var(--bad)">02 · Masalah Utama</div><h2 class="a">Masalah <span style="color:#ff5d73">N+1</span>: query di dalam loop</h2><p class="lead a">Kasus: tampilkan setiap <b>kategori</b> beserta daftar <b>produknya</b>. Cara naif: 1 query untuk kategori + <b>1 query per kategori</b> = <b>1 + N</b> query. Bandingkan tiga cara di bawah; output-nya <b>sama persis</b>, tetapi jumlah query sangat berbeda.</p></div>
+    <div class="row a mb"><div class="seg3" id="n1Seg"><button class="bad on" data-v="loop">❌ Query di dalam loop (N+1)</button><button class="good" data-v="join">✅ JOIN (1 query)</button><button class="good" data-v="in">✅ WHERE IN + array (2 query)</button></div><button class="btn sm org noprint" id="n1Run">▶ Jalankan &amp; lihat query log</button></div>
+    <div class="g2 n1main" style="grid-template-columns:1.15fr 1fr">
+      <div class="codebox a"><div class="cb-head"><span class="dots"><i></i><i></i><i></i></span><span class="fn">katalog.php</span><button class="copy">Salin</button></div><pre style="max-height:420px"><code class="language-php" id="n1Code"></code></pre></div>
+      <div class="col a">
+        <div class="qstat"><div><span>Jumlah query</span><b id="n1Q">0</b></div><div><span>Waktu DB (simulasi)</span><b id="n1T">0 ms</b></div><div><span>Baris diambil</span><b id="n1R">0</b></div></div>
+        <div class="qlog" id="n1Log" style="height:150px"></div>
+        <div class="outw"><div class="oh"><span>Output</span><span>katalog.php</span></div><div class="htmlx" id="n1Out" style="border-radius:0;max-height:200px"></div></div>
+      </div>
+    </div>
+    <div class="card mt a n1race">
+      <div class="row" style="justify-content:space-between"><h3 style="margin:0">📈 Bagaimana jika kategori bertambah? <span class="small mut" style="font-weight:500">(geser jumlah kategori N)</span></h3><div class="row"><span class="small">N =</span><input type="range" id="n1N" min="10" max="2000" step="10" value="100" style="width:220px;accent-color:#7c5cff"><b class="mono" id="n1NV">100</b></div></div>
+      <div class="race mt2" id="n1Race"></div>
+      <div class="note small mt2" id="n1Note"></div>
+    </div>
+  </div>
+</section>
+
+<!-- PREPARED -->
+<section class="slide" id="s-prep" data-title="Prepared Statement di Dalam Loop">
+  <div class="wrap">
+    <div class="head"><div class="kicker a">03 · Query Tulis Berulang</div><h2 class="a">Prepared statement: <span class="grad">prepare sekali, execute berkali-kali</span></h2><p class="lead a">Kadang kita <b>memang perlu</b> menjalankan query di dalam loop, misalnya mengurangi stok setiap barang di keranjang saat checkout. Caranya: <span class="ic">prepare()</span> &amp; <span class="ic">bind_param()</span> <b>di luar</b> loop, lalu cukup <span class="ic">execute()</span> di dalam loop, dibungkus <b>transaksi</b>.</p></div>
+    <div class="row a mb"><div class="seg3" id="ppSeg"><button class="bad" data-v="bad">❌ prepare di dalam loop</button><button class="good on" data-v="good">✅ prepare sekali + transaksi</button></div><button class="btn sm org noprint" id="ppRun">▶ Checkout</button><button class="btn sm ghost noprint" id="ppFail">💥 Simulasi stok kurang di item ke-3</button></div>
+    <div class="g2" style="grid-template-columns:1.1fr 1fr">
+      <div class="codebox a"><div class="cb-head"><span class="dots"><i></i><i></i><i></i></span><span class="fn">checkout.php</span><button class="copy">Salin</button></div><pre style="max-height:440px"><code class="language-php" id="ppCode"></code></pre></div>
+      <div class="col a">
+        <div class="outw"><div class="oh"><span>Keranjang & stok di database</span><span>tabel produk</span></div><div class="htmlx" id="ppTbl" style="border-radius:0"></div></div>
+        <div class="qstat"><div><span>Round-trip ke DB</span><b id="ppQ">0</b></div><div><span>Waktu (simulasi)</span><b id="ppT">0 ms</b></div></div>
+        <div class="qlog" id="ppLog" style="height:150px"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BULK -->
+<section class="slide" id="s-bulk" data-title="INSERT Banyak Data (Bulk)">
+  <div class="wrap">
+    <div class="head"><div class="kicker a">04 · Performa</div><h2 class="a">INSERT ribuan baris: 3 strategi, siapa tercepat?</h2><p class="lead a">Contoh: import 5.000 data mahasiswa dari CSV. Tanpa transaksi, setiap INSERT ditulis permanen ke disk satu per satu (<i>autocommit</i>). Geser jumlah baris lalu jalankan balapan.</p></div>
+    <div class="g2" style="grid-template-columns:1fr 1.1fr">
+      <div class="col a">
+        <div class="tabs" data-group="bk"><button class="on" data-t="bk-a">A · satu per satu</button><button data-t="bk-b">B · transaksi</button><button data-t="bk-c">C · multi-row batch</button></div>
+        <div class="pane on" data-pane="bk" id="bk-a"><div class="codebox"><div class="cb-head"><span class="dots"><i></i><i></i><i></i></span><span class="fn">import_a.php</span><button class="copy">Salin</button></div><pre><code class="language-php" data-snip="bkA"></code></pre></div></div>
+        <div class="pane" data-pane="bk" id="bk-b"><div class="codebox"><div class="cb-head"><span class="dots"><i></i><i></i><i></i></span><span class="fn">import_b.php</span><button class="copy">Salin</button></div><pre><code class="language-php" data-snip="bkB"></code></pre></div></div>
+        <div class="pane" data-pane="bk" id="bk-c"><div class="codebox"><div class="cb-head"><span class="dots"><i></i><i></i><i></i></span><span class="fn">import_c.php</span><button class="copy">Salin</button></div><pre><code class="language-php" data-snip="bkC"></code></pre></div></div>
+      </div>
+      <div class="card a">
+        <div class="row" style="justify-content:space-between"><h3 style="margin:0">🏁 Balapan import</h3><div class="row"><span class="small">baris:</span><input type="range" id="bkN" min="100" max="20000" step="100" value="5000" style="width:180px;accent-color:#f29111"><b class="mono" id="bkNV">5000</b></div></div>
+        <div class="race mt" id="bkRace"></div>
+        <div class="row mt2"><button class="btn org noprint" id="bkGo">▶ Mulai balapan</button></div>
+        <div class="note small mt2" id="bkNote">Angka waktu adalah estimasi model (MySQL InnoDB lokal): autocommit ±3 ms/baris, dalam transaksi ±0,25 ms/baris, multi-row ±6 ms per 500 baris.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PIVOT -->
+<section class="slide" id="s-pivot" data-title="Nested Loop: Rekap Nilai (Pivot)">
+  <div class="wrap" style="max-width:1260px">
+    <div class="head"><div class="kicker a">05 · Laporan</div><h2 class="a">Nested loop: tabel rekap nilai mahasiswa × mata kuliah</h2><p class="lead a">Laporan berbentuk matriks memerlukan <b>dua loop bersarang</b>. Kuncinya: ambil semua data dengan <b>satu query</b>, simpan ke <b>array 2 dimensi</b>, lalu loop array tersebut. Jangan query di setiap sel!</p></div>
+    <div class="row a mb"><div class="seg3" id="pvSeg"><button class="bad" data-v="bad">❌ query di setiap sel</button><button class="good on" data-v="good">✅ 1 query + array pivot</button></div><button class="btn sm org noprint" id="pvRun">▶ Bangun tabel</button></div>
+    <div class="g2" style="grid-template-columns:1.05fr 1fr">
+      <div class="codebox a"><div class="cb-head"><span class="dots"><i></i><i></i><i></i></span><span class="fn">rekap_nilai.php</span><button class="copy">Salin</button></div><pre style="max-height:450px"><code class="language-php" id="pvCode"></code></pre></div>
+      <div class="col a">
+        <div class="outw"><div class="oh"><span>Output</span><span>rekap_nilai.php</span></div><div class="htmlx" id="pvOut" style="border-radius:0"></div></div>
+        <div class="qstat"><div><span>Jumlah query</span><b id="pvQ">0</b></div><div><span>Iterasi loop</span><b id="pvI">0</b></div><div><span>Struktur $nilai</span><b id="pvA" style="font-size:14px">-</b></div></div>
+        <div class="qlog" id="pvLog" style="height:110px"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BUG -->
+<section class="slide" id="s-bug" data-title="Bug Klasik: $result Tertimpa">
+  <div class="wrap">
+    <div class="head"><div class="kicker a" style="color:var(--bad)">06 · Debugging</div><h2 class="a">Bug klasik: "Kenapa loop hanya tampil 1 kategori?" 🐛</h2><p class="lead a">Variabel hasil query di dalam loop diberi nama <b>sama</b> dengan variabel loop luar (<span class="ic">$result</span>). Akibatnya, setelah iterasi pertama, <span class="ic">while</span> membaca result milik query dalam, yang sudah habis, sehingga loop luar berhenti.</p></div>
+    <div class="row a mb"><div class="seg3" id="bgSeg"><button class="bad on" data-v="bug">🐛 Versi bug</button><button class="good" data-v="fix">✅ Versi benar</button></div><button class="btn sm org noprint" id="bgRun">▶ Jalankan langkah demi langkah</button></div>
+    <div class="g2" style="grid-template-columns:1.1fr 1fr">
+      <div class="codebox a"><div class="cb-head"><span class="dots"><i></i><i></i><i></i></span><span class="fn">kategori_bug.php</span></div><pre><code class="language-php" id="bgCode"></code></pre></div>
+      <div class="col a">
+        <div class="vars" id="bgVars" style="min-height:90px"></div>
+        <div class="outw"><div class="oh"><span>Output</span></div><div class="htmlx" id="bgOut" style="border-radius:0;min-height:120px"></div></div>
+        <div id="bgMsg"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PAGINATION -->
+<section class="slide" id="s-page" data-title="Loop untuk Pagination">
+  <div class="wrap">
+    <div class="head"><div class="kicker a">07 · Pagination</div><h2 class="a">Loop untuk pagination: <span class="ic" style="font-size:.7em">LIMIT</span> + <span class="ic" style="font-size:.7em">OFFSET</span></h2><p class="lead a">Dua query per halaman: <b>COUNT</b> untuk total data, dan <b>SELECT … LIMIT</b> untuk data halaman tersebut. Link nomor halaman dibuat dengan <span class="ic">for</span> loop.</p></div>
+    <div class="g2" style="grid-template-columns:1.1fr 1fr">
+      <div class="codebox a"><div class="cb-head"><span class="dots"><i></i><i></i><i></i></span><span class="fn">daftar_produk.php</span><button class="copy">Salin</button></div><pre><code class="language-php" data-snip="page"></code></pre></div>
+      <div class="col a">
+        <div class="row"><span class="small">Per halaman:</span><div class="seg3" id="pgPer"><button data-v="3">3</button><button class="on" data-v="5">5</button><button data-v="8">8</button></div></div>
+        <div class="outw"><div class="oh"><span>Output</span><span id="pgUrl">daftar_produk.php?hal=1</span></div><div class="htmlx" id="pgOut" style="border-radius:0"></div></div>
+        <div class="qbox" id="pgSql" style="min-height:0"></div>
+        <div class="note small">Rumus: <span class="ic">$offset = ($hal - 1) * $per_hal</span> · <span class="ic">$total_hal = ceil($total / $per_hal)</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BEST -->
+<section class="slide" id="s-best" data-title="Panduan & Cheat Sheet">
+  <div class="wrap">
+    <div class="head"><div class="kicker a">08 · Panduan</div><h2 class="a">Kapan query di dalam loop boleh, dan kapan dilarang?</h2></div>
+    <div class="g2">
+      <div class="col">
+        <div class="card a"><h3 style="color:#3ddc97">✅ Boleh / wajar</h3><div class="small mt2" style="line-height:1.8">• Loop menulis data (INSERT/UPDATE) dengan <b>prepared statement</b> yang di-prepare sekali, dalam <b>transaksi</b><br>• Jumlah iterasi <b>kecil &amp; tetap</b> (misal 3 widget di dashboard)<br>• Proses batch/cron yang memproses data <b>per chunk</b> (misal 500 baris per loop)</div></div>
+        <div class="card a"><h3 style="color:#ff8a9b">❌ Hindari</h3><div class="small mt2" style="line-height:1.8">• SELECT di dalam loop untuk mengambil data terkait (<b>N+1</b>) → gunakan <b>JOIN</b> atau <b>WHERE IN</b><br>• Menghitung total di loop PHP padahal bisa <span class="ic">COUNT/SUM … GROUP BY</span><br>• <span class="ic">prepare()</span> atau koneksi baru di setiap iterasi<br>• Menyisipkan variabel langsung ke SQL di dalam loop (SQL injection berlipat!)</div></div>
+        <div class="card a tight"><b class="small">🔍 Cara mendeteksi</b><div class="small mut mt2" style="line-height:1.7">Aktifkan <b>general log</b> MySQL atau hitung query dengan wrapper. Jika jumlah query bertambah seiring jumlah data, Anda punya masalah N+1.</div></div>
+      </div>
+      <div class="card a" style="padding:0;overflow:hidden"><table class="tbl tblx"><thead><tr><th>Kebutuhan</th><th>Solusi tanpa query di loop</th></tr></thead><tbody>
+        <tr><td>Data induk + anak</td><td><span class="ic">JOIN</span> lalu kelompokkan di PHP: <span class="ic">$grup[$row['kategori']][] = $row;</span></td></tr>
+        <tr><td>Data terkait dari daftar id</td><td><span class="ic">WHERE id IN (?,?,?)</span> dengan placeholder dinamis</td></tr>
+        <tr><td>Jumlah/total per grup</td><td><span class="ic">SELECT kategori_id, COUNT(*), SUM(stok) … GROUP BY kategori_id</span></td></tr>
+        <tr><td>Rekap matriks</td><td>1 query → <span class="ic">$nilai[$nim][$kode] = $row['nilai'];</span> → nested loop array</td></tr>
+        <tr><td>Insert banyak</td><td>Transaksi + prepared, atau multi-row <span class="ic">VALUES (…),(…),(…)</span></td></tr>
+        <tr><td>Update banyak</td><td><span class="ic">UPDATE … SET kolom = CASE id WHEN … END WHERE id IN (…)</span> atau prepared dalam transaksi</td></tr>
+        <tr><td>Cek keberadaan</td><td>Ambil semua id sekali → <span class="ic">isset($ada[$id])</span> di loop</td></tr>
+        <tr><td>Data sangat besar</td><td>Proses per <i>chunk</i> dengan <span class="ic">LIMIT</span>/<span class="ic">WHERE id &gt; $terakhir</span></td></tr>
+      </tbody></table></div>
+    </div>
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section class="slide" id="s-quiz" data-title="Kuis Pemahaman">
+  <div class="wrap">
+    <div class="head row" style="justify-content:space-between;align-items:flex-end"><div><div class="kicker a">09 · Evaluasi</div><h2 class="a">Kuis: query &amp; loop</h2></div>
+      <div class="row a noprint"><svg viewBox="0 0 120 120" style="width:80px;height:80px"><circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="10"/><circle id="qzRing" cx="60" cy="60" r="50" fill="none" stroke="#7c5cff" stroke-width="10" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314" transform="rotate(-90 60 60)" style="transition:stroke-dashoffset .8s"/><text x="60" y="68" text-anchor="middle" fill="#e8eaf6" font-size="24" font-weight="800" font-family="JetBrains Mono" id="qzScore">0/8</text></svg><button class="btn ghost sm" id="qzReset">↺ Ulangi</button></div></div>
+    <div class="qz" id="quiz"></div>
+  </div>
+</section>
+
+<!-- END -->
+<section class="slide" id="s-end" data-title="Ringkasan & Tugas">
+  <div class="wrap">
+    <div class="head"><div class="kicker a">10 · Penutup</div><h2 class="a">Ringkasan &amp; <span class="grad">Tugas Praktikum</span></h2></div>
+    <div class="g4">
+      <div class="sumc a"><div class="glow" style="background:#7c5cff"></div><div class="L" style="color:#b9a8ff;font-size:26px">1 query</div><p class="mut small">lalu loop hasilnya dengan <span class="ic">while</span>/<span class="ic">foreach</span></p></div>
+      <div class="sumc a"><div class="glow" style="background:#ff5d73"></div><div class="L" style="color:#ff8a9b;font-size:26px">N+1</div><p class="mut small">SELECT di dalam loop → ganti JOIN / IN</p></div>
+      <div class="sumc a"><div class="glow" style="background:#3ddc97"></div><div class="L" style="color:#3ddc97;font-size:26px">Prepare</div><p class="mut small">sekali, execute di loop, dalam transaksi</p></div>
+      <div class="sumc a"><div class="glow" style="background:#f29111"></div><div class="L" style="color:#ffc47a;font-size:26px">Array</div><p class="mut small">kelompokkan/pivot data di PHP untuk nested loop</p></div>
+    </div>
+    <div class="g2 mt">
+      <div class="card a"><h3>📝 Tugas Praktikum: "Toko Mini"</h3>
+        <p class="mut small mt2">Lanjutkan aplikasi CRUD pertemuan 10. Centang yang selesai:</p>
+        <div class="mt2" id="todo">
+          <label class="check"><input type="checkbox" data-k="t1"> Halaman katalog: kategori + daftar produknya dengan <b>1 query JOIN</b></label>
+          <label class="check"><input type="checkbox" data-k="t2"> Tampilkan jumlah produk &amp; total stok per kategori dengan <span class="ic">GROUP BY</span></label>
+          <label class="check"><input type="checkbox" data-k="t3"> Fitur checkout: kurangi stok semua item keranjang (prepared + transaksi + rollback jika stok kurang)</label>
+          <label class="check"><input type="checkbox" data-k="t4"> Import 1.000 produk dari CSV dengan multi-row INSERT; catat waktunya dengan <span class="ic">microtime()</span></label>
+          <label class="check"><input type="checkbox" data-k="t5"> Pagination 10 produk per halaman</label>
+          <label class="check"><input type="checkbox" data-k="t6"> <b>Bonus:</b> tampilkan jumlah query per halaman di footer (hitung dengan fungsi wrapper)</label>
+        </div></div>
+      <div class="card a"><h3>✅ Ingat selalu</h3>
+        <div class="col mt2 small">
+          <div class="note g">Jumlah query <b>tidak boleh</b> bertambah seiring jumlah data yang ditampilkan.</div>
+          <div class="note g">Beri nama variabel hasil query yang berbeda untuk setiap level loop (<span class="ic">$resKat</span>, <span class="ic">$resProd</span>).</div>
+          <div class="note g">Gunakan prepared statement di luar loop dan transaksi untuk banyak operasi tulis.</div>
+          <div class="note g">Biarkan database bekerja (JOIN, GROUP BY, ORDER BY); PHP cukup menampilkan.</div>
+        </div>
+        <div class="lect"><div class="lav">RM</div><div><b>Rizki Muliono, S.Kom, M.Kom</b><span>Dosen Pengampu · Teknik Informatika · Universitas Medan Area</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="nav">
+  <button class="btn sm" id="prevBtn">← Sebelumnya</button>
+  <div class="prog" id="prog"><i id="progBar"></i></div>
+  <span class="hint"><kbd>←</kbd> <kbd>→</kbd> navigasi</span>
+  <button class="btn sm pri" id="nextBtn">Berikutnya →</button>
+</footer>
+<div class="scrim" id="scrim"></div>
+<aside class="toc" id="toc"><div class="row" style="justify-content:space-between;margin-bottom:12px"><h3 style="margin:0">Daftar Materi</h3><button class="btn sm ghost" id="tocClose">✕</button></div><div id="tocList"></div></aside>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const PRINT=/[?&]print/.test(location.search);
+const W=ms=>PRINT?0:ms;
+function hl(el){try{if(window.Prism&&Prism.languages.php)Prism.highlightElement(el)}catch(e){}}
+function toast(m){const t=$('#toast');t.innerHTML=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2300)}
+const rp=n=>'Rp '+n.toLocaleString('id-ID');
+(()=>{const s=['while','foreach','fetch_assoc()','JOIN','N+1','prepare()','execute()','LIMIT','GROUP BY','begin_transaction','IN (?)'];const b=$('#syms');for(let i=0;i<18;i++){const d=document.createElement('div');d.className='sym';d.textContent=s[i%s.length];d.style.left=Math.random()*100+'%';d.style.animationDuration=22+Math.random()*26+'s';d.style.animationDelay=-Math.random()*40+'s';d.style.fontSize=14+Math.random()*14+'px';b.appendChild(d)}})();
+
+/* ================= DATA ================= */
+const KAT=[[1,'Elektronik'],[2,'Fashion'],[3,'Buku'],[4,'Olahraga'],[5,'Makanan'],[6,'Mainan']].map(([id,nama])=>({id,nama}));
+const PROD=[[1,1,'Headset Bluetooth',189000,24],[2,1,'Power Bank 10.000 mAh',145000,40],[3,1,'Mouse Wireless',89000,55],[4,2,'Kemeja Batik',175000,18],[5,2,'Sneakers Kanvas',230000,12],[6,3,'Belajar PHP & MySQL',95000,30],[7,3,'Algoritma Dasar',120000,15],[8,3,'Novel Laskar Pelangi',85000,22],[9,4,'Raket Badminton',310000,9],[10,4,'Bola Futsal',150000,16],[11,4,'Matras Yoga',99000,20],[12,5,'Kopi Gayo 250 g',78000,60],[13,5,'Bika Ambon',65000,35],[14,5,'Teh Sidikalang',42000,48],[15,6,'Lego Classic',450000,7],[16,6,'Puzzle 500 keping',75000,14],[17,1,'Keyboard Mekanik',420000,11],[18,2,'Topi Rimba',60000,25]].map(([id,k,nama,harga,stok])=>({id,kategori_id:k,nama,harga,stok}));
+const MHS=[['221402001','Andi Pratama'],['221402002','Siti Lubis'],['221402003','Rizky Harahap'],['221402004','Dewi Ginting'],['221402005','Fajar Nasution'],['221402006','Nadia Sembiring']].map(([nim,nama])=>({nim,nama}));
+const MK=[['WEB1','Pemrograman Web I'],['BD','Basis Data'],['ALG','Algoritma'],['JAR','Jaringan Komputer']].map(([kode,nama])=>({kode,nama}));
+const NIL=[];(()=>{const v=[[88,82,75,90],[92,95,88,85],[70,65,78,72],[85,90,92,88],[60,72,55,68],[78,80,85,74]];MHS.forEach((m,i)=>MK.forEach((k,j)=>NIL.push({nim:m.nim,kode:k.kode,nilai:v[i][j]})))})();
+const huruf=n=>n>=85?'A':n>=80?'A-':n>=75?'B+':n>=70?'B':n>=65?'B-':n>=60?'C+':n>=55?'C':'D';
+const QMS=1.5;
+
+/* ================= query log helper ================= */
+function QL(el){this.el=el;this.n=0;this.ms=0;this.rows=0;el.innerHTML=''}
+QL.prototype.add=function(sql,rows,ms=QMS,cls=''){this.n++;this.ms+=ms;this.rows+=rows;const d=document.createElement('div');d.className='q '+cls;d.innerHTML=`<i>#${String(this.n).padStart(2,'0')}</i> <b>${esc(sql)}</b> <i>→ ${rows} baris · ${ms.toFixed(1)} ms</i>`;this.el.appendChild(d);this.el.scrollTop=this.el.scrollHeight};
+QL.prototype.note=function(t,c='c-mut'){const d=document.createElement('div');d.className='q '+c;d.textContent=t;this.el.appendChild(d);this.el.scrollTop=this.el.scrollHeight};
+
+/* ================= snippets ================= */
+const C={
+lpWhile:String.raw`<?php
+include "koneksi.php";
+
+$sql    = "SELECT nama, harga, stok FROM produk ORDER BY nama";
+$result = $conn->query($sql);              // 1x query
+
+echo "<table border='1'>";
+echo "<tr><th>No</th><th>Produk</th><th>Harga</th><th>Stok</th></tr>";
+
+$no = 1;
+while ($row = $result->fetch_assoc()) {     // ambil 1 baris per iterasi
+    echo "<tr>";
+    echo "<td>" . $no++ . "</td>";
+    echo "<td>" . htmlspecialchars($row['nama']) . "</td>";
+    echo "<td>Rp " . number_format($row['harga'], 0, ',', '.') . "</td>";
+    echo "<td>" . $row['stok'] . "</td>";
+    echo "</tr>";
+}
+echo "</table>";
+echo "Total: " . $result->num_rows . " produk";`,
+lpForeach:String.raw`<?php
+include "koneksi.php";
+
+$result = $conn->query("SELECT nama, harga, stok FROM produk ORDER BY nama");
+$data   = $result->fetch_all(MYSQLI_ASSOC);  // semua baris → array
+
+// $data bisa dipakai berkali-kali (hitung, filter, loop ulang)
+$total_stok = array_sum(array_column($data, 'stok'));
+?>
+<table border="1">
+  <tr><th>No</th><th>Produk</th><th>Harga</th><th>Stok</th></tr>
+  <?php foreach ($data as $i => $row): ?>
+  <tr>
+    <td><?= $i + 1 ?></td>
+    <td><?= htmlspecialchars($row['nama']) ?></td>
+    <td>Rp <?= number_format($row['harga'], 0, ',', '.') ?></td>
+    <td><?= $row['stok'] ?></td>
+  </tr>
+  <?php endforeach; ?>
+</table>
+<p>Total stok: <?= $total_stok ?></p>`,
+n1loop:String.raw`<?php
+// ❌ N+1: 1 query kategori + 1 query per kategori
+$resKat = $conn->query("SELECT id, nama FROM kategori ORDER BY nama");
+
+while ($kat = $resKat->fetch_assoc()) {
+    echo "<h4>" . $kat['nama'] . "</h4><ul>";
+
+    // query DI DALAM loop → dijalankan N kali!
+    $resProd = $conn->query(
+        "SELECT nama, harga FROM produk
+         WHERE kategori_id = " . $kat['id']
+    );
+    while ($p = $resProd->fetch_assoc()) {
+        echo "<li>{$p['nama']} - Rp {$p['harga']}</li>";
+    }
+    echo "</ul>";
+}`,
+n1join:String.raw`<?php
+// ✅ 1 query dengan JOIN, lalu kelompokkan di PHP
+$sql = "SELECT k.nama AS kategori, p.nama, p.harga
+        FROM kategori k
+        LEFT JOIN produk p ON p.kategori_id = k.id
+        ORDER BY k.nama, p.nama";
+$result = $conn->query($sql);
+
+$grup = [];
+while ($row = $result->fetch_assoc()) {
+    $grup[$row['kategori']][] = $row;    // array per kategori
+}
+
+foreach ($grup as $kategori => $produk) {  // loop array, BUKAN query
+    echo "<h4>$kategori</h4><ul>";
+    foreach ($produk as $p) {
+        if ($p['nama'] !== null)
+            echo "<li>{$p['nama']} - Rp {$p['harga']}</li>";
+    }
+    echo "</ul>";
+}`,
+n1in:String.raw`<?php
+// ✅ 2 query: ambil induk, lalu SEMUA anak sekaligus dengan IN
+$kategori = $conn->query("SELECT id, nama FROM kategori ORDER BY nama")
+                 ->fetch_all(MYSQLI_ASSOC);
+$ids = array_column($kategori, 'id');                 // [1,2,3,...]
+
+$tanda = implode(',', array_fill(0, count($ids), '?')); // "?,?,?"
+$stmt  = $conn->prepare("SELECT kategori_id, nama, harga
+                         FROM produk WHERE kategori_id IN ($tanda)");
+$stmt->bind_param(str_repeat('i', count($ids)), ...$ids);
+$stmt->execute();
+
+$produk = [];
+foreach ($stmt->get_result() as $p) {
+    $produk[$p['kategori_id']][] = $p;      // kelompokkan per id
+}
+
+foreach ($kategori as $k) {
+    echo "<h4>{$k['nama']}</h4><ul>";
+    foreach ($produk[$k['id']] ?? [] as $p)
+        echo "<li>{$p['nama']} - Rp {$p['harga']}</li>";
+    echo "</ul>";
+}`,
+ppbad:String.raw`<?php
+// ❌ prepare di setiap iterasi, tanpa transaksi
+foreach ($_SESSION['keranjang'] as $id => $qty) {
+    $stmt = $conn->prepare(
+        "UPDATE produk SET stok = stok - ? WHERE id = ?"
+    );                                    // dikirim ulang ke MySQL
+    $stmt->bind_param("ii", $qty, $id);
+    $stmt->execute();                     // langsung permanen
+}
+// Jika item ke-3 gagal, item 1 & 2 sudah terlanjur berkurang!`,
+ppgood:String.raw`<?php
+// ✅ prepare SEKALI, execute di loop, dalam TRANSAKSI
+$conn->begin_transaction();
+try {
+    $stmt = $conn->prepare(
+        "UPDATE produk SET stok = stok - ?
+         WHERE id = ? AND stok >= ?"      // cegah stok minus
+    );
+    $stmt->bind_param("iii", $qty, $id, $qty);   // bind ke variabel
+
+    foreach ($_SESSION['keranjang'] as $id => $qty) {
+        $stmt->execute();                 // pakai nilai $id & $qty terbaru
+        if ($stmt->affected_rows === 0) {
+            throw new Exception("Stok produk #$id tidak cukup");
+        }
+    }
+    $conn->commit();                      // semua berhasil → simpan
+    echo "Checkout berhasil";
+} catch (Exception $e) {
+    $conn->rollback();                    // ada yang gagal → batalkan SEMUA
+    echo "Gagal: " . $e->getMessage();
+}`,
+bkA:String.raw`<?php
+// A. INSERT satu per satu (autocommit)
+$stmt = $conn->prepare("INSERT INTO mahasiswa (nim, nama) VALUES (?, ?)");
+$stmt->bind_param("ss", $nim, $nama);
+
+foreach ($baris_csv as [$nim, $nama]) {
+    $stmt->execute();    // setiap execute = 1 commit ke disk
+}`,
+bkB:String.raw`<?php
+// B. Sama, tetapi di dalam SATU transaksi
+$conn->begin_transaction();
+
+$stmt = $conn->prepare("INSERT INTO mahasiswa (nim, nama) VALUES (?, ?)");
+$stmt->bind_param("ss", $nim, $nama);
+foreach ($baris_csv as [$nim, $nama]) {
+    $stmt->execute();    // belum ditulis permanen
+}
+
+$conn->commit();         // 1x commit untuk semua baris`,
+bkC:String.raw`<?php
+// C. Multi-row INSERT per batch 500 baris
+foreach (array_chunk($baris_csv, 500) as $batch) {
+    $tanda = implode(',', array_fill(0, count($batch), '(?, ?)'));
+    $stmt  = $conn->prepare(
+        "INSERT INTO mahasiswa (nim, nama) VALUES $tanda"
+    );
+    $nilai = array_merge(...$batch);           // [nim1,nama1,nim2,...]
+    $stmt->bind_param(str_repeat('ss', count($batch)), ...$nilai);
+    $stmt->execute();                          // 500 baris / query
+}`,
+pvbad:String.raw`<?php
+// ❌ query di SETIAP SEL: 6 mahasiswa × 4 matkul = 24 query (+2)
+$mhs = $conn->query("SELECT nim, nama FROM mahasiswa");
+$mk  = $conn->query("SELECT kode FROM matkul")->fetch_all(MYSQLI_ASSOC);
+
+while ($m = $mhs->fetch_assoc()) {
+    echo "<tr><td>{$m['nama']}</td>";
+    foreach ($mk as $k) {
+        $r = $conn->query("SELECT nilai FROM nilai
+              WHERE nim='{$m['nim']}' AND kode='{$k['kode']}'");
+        echo "<td>" . $r->fetch_assoc()['nilai'] . "</td>";
+    }
+    echo "</tr>";
+}`,
+pvgood:String.raw`<?php
+// ✅ 1 query (JOIN) → array 2 dimensi → nested loop array
+$sql = "SELECT m.nim, m.nama, n.kode, n.nilai
+        FROM mahasiswa m JOIN nilai n ON n.nim = m.nim
+        ORDER BY m.nama";
+$res = $conn->query($sql);
+
+$nama = []; $nilai = [];
+while ($r = $res->fetch_assoc()) {
+    $nama[$r['nim']] = $r['nama'];
+    $nilai[$r['nim']][$r['kode']] = $r['nilai'];  // PIVOT
+}
+$matkul = ['WEB1', 'BD', 'ALG', 'JAR'];
+
+foreach ($nama as $nim => $nm) {                   // loop baris
+    echo "<tr><td>$nm</td>";
+    foreach ($matkul as $kode) {                   // loop kolom
+        $v = $nilai[$nim][$kode] ?? '-';
+        echo "<td>$v</td>";
+    }
+    $rata = array_sum($nilai[$nim]) / count($nilai[$nim]);
+    echo "<td>" . round($rata, 1) . "</td></tr>";
+}`,
+bgbug:String.raw`<?php
+$result = $conn->query("SELECT id, nama FROM kategori");
+
+while ($kat = $result->fetch_assoc()) {
+    echo "<h4>{$kat['nama']}</h4>";
+
+    // 🐛 nama variabel SAMA dengan loop luar!
+    $result = $conn->query("SELECT COUNT(*) AS jml
+              FROM produk WHERE kategori_id = {$kat['id']}");
+    $jml = $result->fetch_assoc()['jml'];
+
+    echo "<p>$jml produk</p>";
+}`,
+bgfix:String.raw`<?php
+$resKat = $conn->query("SELECT id, nama FROM kategori");
+
+while ($kat = $resKat->fetch_assoc()) {
+    echo "<h4>{$kat['nama']}</h4>";
+
+    // ✅ variabel berbeda (lebih baik lagi: pakai GROUP BY!)
+    $resJml = $conn->query("SELECT COUNT(*) AS jml
+              FROM produk WHERE kategori_id = {$kat['id']}");
+    $jml = $resJml->fetch_assoc()['jml'];
+
+    echo "<p>$jml produk</p>";
+}
+// Solusi terbaik (1 query):
+// SELECT k.nama, COUNT(p.id) jml FROM kategori k
+// LEFT JOIN produk p ON p.kategori_id = k.id GROUP BY k.id`,
+page:String.raw`<?php
+$per_hal = 5;
+$hal     = max(1, (int) ($_GET['hal'] ?? 1));
+$offset  = ($hal - 1) * $per_hal;
+
+// Query 1: total data
+$total     = $conn->query("SELECT COUNT(*) FROM produk")->fetch_row()[0];
+$total_hal = ceil($total / $per_hal);
+
+// Query 2: data halaman ini saja
+$stmt = $conn->prepare("SELECT nama, harga FROM produk
+                        ORDER BY id LIMIT ? OFFSET ?");
+$stmt->bind_param("ii", $per_hal, $offset);
+$stmt->execute();
+$result = $stmt->get_result();
+
+$no = $offset + 1;
+while ($row = $result->fetch_assoc()) {
+    echo $no++ . ". {$row['nama']} - Rp {$row['harga']}<br>";
+}
+
+// Loop link halaman
+for ($i = 1; $i <= $total_hal; $i++) {
+    $aktif = ($i == $hal) ? "style='font-weight:bold'" : "";
+    echo "<a href='?hal=$i' $aktif>$i</a> ";
+}`};
+$$('code[data-snip]').forEach(el=>{el.textContent=C[el.dataset.snip];hl(el)});
+function setCode(id,key){const el=$('#'+id);el.textContent=C[key];el.className='language-php';hl(el)}
+document.addEventListener('click',e=>{const b=e.target.closest('.copy');if(!b)return;const t=(b.closest('.codebox').querySelector('code')||{}).textContent||'';const done=()=>{b.textContent='✓ Tersalin';setTimeout(()=>b.textContent='Salin',1300)};try{navigator.clipboard.writeText(t).then(done).catch(()=>{})}catch(_){}});
+$$('.tabs').forEach(tb=>tb.addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;$$('button',tb).forEach(x=>x.classList.toggle('on',x===b));$$(`[data-pane="${tb.dataset.group}"]`).forEach(p=>p.classList.toggle('on',p.id===b.dataset.t))}));
+function seg(id,cb){$$('#'+id+' button').forEach(b=>b.onclick=()=>{$$('#'+id+' button').forEach(x=>x.classList.toggle('on',x===b));cb(b.dataset.v)});return()=>$('#'+id+' button.on').dataset.v}
+
+/* ================= 1. LOOP ================= */
+(()=>{const mode=seg('lpSeg',v=>{setCode('lpCode',v==='while'?'lpWhile':'lpForeach');run()});let busy=false;
+ async function run(){if(busy)return;busy=true;const v=mode();const q=new QL($('#lpLog'));const data=PROD.slice().sort((a,b)=>a.nama.localeCompare(b.nama));
+  q.add('SELECT nama, harga, stok FROM produk ORDER BY nama',data.length);if(v==='foreach')q.note('fetch_all(MYSQLI_ASSOC) → $data berisi 18 elemen array','c-php');
+  const out=$('#lpOut');out.innerHTML='<table><tr><th>No</th><th>Produk</th><th>Harga</th><th>Stok</th></tr></table>'+'<p id="lpTot"></p>';const tb=$('table',out);
+  for(let i=0;i<data.length;i++){const r=data[i];const tr=document.createElement('tr');tr.className='new';tr.innerHTML=`<td>${i+1}</td><td>${esc(r.nama)}</td><td>${rp(r.harga)}</td><td>${r.stok}</td>`;tb.appendChild(tr);if(!PRINT&&i<6){q.note(`iterasi ${i+1}: $row = ['nama' => '${r.nama}', …]`,'c-mut');await sleep(W(140))}}
+  if(!PRINT)q.note('… fetch_assoc() → NULL, loop selesai','c-ok');
+  $('#lpTot').innerHTML=v==='while'?`Total: ${data.length} produk`:`Total stok: ${data.reduce((a,r)=>a+r.stok,0)}`;
+  $('#lpNote').innerHTML=v==='while'?'<b>while + fetch_assoc()</b>: hemat memori karena hanya 1 baris dipegang dalam satu waktu. Cocok untuk data besar yang cukup ditampilkan sekali.':'<b>foreach + fetch_all()</b>: semua baris masuk ke array. Praktis untuk dipakai berulang (hitung total, filter, loop 2×), tetapi memakan memori sebanding jumlah data.';busy=false}
+ $('#lpRun').onclick=run;setCode('lpCode','lpWhile');run()})();
+
+/* ================= 2. N+1 ================= */
+(()=>{let busy=false;const katS=KAT.slice().sort((a,b)=>a.nama.localeCompare(b.nama));
+ const mode=seg('n1Seg',v=>{setCode('n1Code',{loop:'n1loop',join:'n1join',in:'n1in'}[v]);run()});
+ function render(out){out.innerHTML=katS.map(k=>`<h4>${k.nama}</h4><ul>${PROD.filter(p=>p.kategori_id===k.id).sort((a,b)=>a.nama.localeCompare(b.nama)).map(p=>`<li>${esc(p.nama)} - ${rp(p.harga)}</li>`).join('')}</ul>`).join('')}
+ async function run(){if(busy)return;busy=true;const v=mode();const q=new QL($('#n1Log'));const out=$('#n1Out');out.innerHTML='';const st=()=>{$('#n1Q').textContent=q.n;$('#n1T').textContent=q.ms.toFixed(1)+' ms';$('#n1R').textContent=q.rows;$('#n1Q').style.color=q.n>3?'#ff7a90':'#3ddc97'};
+  if(v==='loop'){q.add('SELECT id, nama FROM kategori ORDER BY nama',6);st();await sleep(W(250));
+   for(const k of katS){const ps=PROD.filter(p=>p.kategori_id===k.id);q.add(`SELECT nama, harga FROM produk WHERE kategori_id = ${k.id}`,ps.length,QMS,'c-err');st();out.insertAdjacentHTML('beforeend',`<div class="new"><h4>${k.nama}</h4><ul>${ps.sort((a,b)=>a.nama.localeCompare(b.nama)).map(p=>`<li>${esc(p.nama)} - ${rp(p.harga)}</li>`).join('')}</ul></div>`);await sleep(W(260))}
+   q.note(`⚠ 1 + ${katS.length} = ${q.n} query. Dengan 500 kategori → 501 query!`,'c-err')}
+  else if(v==='join'){q.add('SELECT k.nama AS kategori, p.nama, p.harga FROM kategori k LEFT JOIN produk p ON p.kategori_id = k.id ORDER BY k.nama, p.nama',18,QMS+.3);st();q.note('PHP: $grup[$row["kategori"]][] = $row  (18 iterasi, tanpa query)','c-php');render(out);q.note('✓ 1 query, berapa pun jumlah kategorinya','c-ok')}
+  else{q.add('SELECT id, nama FROM kategori ORDER BY nama',6);st();await sleep(W(200));q.add('SELECT kategori_id, nama, harga FROM produk WHERE kategori_id IN (1,2,3,4,5,6)',18,QMS+.2);st();q.note('PHP: $produk[$p["kategori_id"]][] = $p  → lalu loop array','c-php');render(out);q.note('✓ selalu 2 query','c-ok')}
+  st();busy=false}
+ $('#n1Run').onclick=run;setCode('n1Code','n1loop');run();
+ function race(){const N=+$('#n1N').value;$('#n1NV').textContent=N;const rowsPer=3;const t1=(1+N)*QMS+N*rowsPer*.01,t2=QMS+N*.05+N*rowsPer*.01,t3=2*QMS+N*.06+N*rowsPer*.01;const mx=t1;
+  $('#n1Race').innerHTML=[['❌ Query di loop',1+N,t1,'#ff5d73'],['✅ JOIN',1,t2,'#3ddc97'],['✅ WHERE IN',2,t3,'#4fe0c8']].map(r=>`<div class="rrow"><span><b style="font-family:inherit;text-align:left">${r[0]}</b><br><span class="mut small">${r[1].toLocaleString('id-ID')} query</span></span><div class="rbar"><i style="background:${r[3]};width:${Math.max(1.5,r[2]/mx*100)}%;transition:width .5s"></i></div><b>${r[2]>=1000?(r[2]/1000).toFixed(2)+' s':r[2].toFixed(1)+' ms'}</b></div>`).join('');
+  $('#n1Note').innerHTML=`Dengan <b>${N} kategori</b>, cara N+1 butuh <b>${(t1/t2).toFixed(0)}× lebih lama</b> dari JOIN. Jika 100 pengguna membuka halaman bersamaan → <b>${((1+N)*100).toLocaleString('id-ID')} query</b> menyerbu database. <span class="mut">(Model: ±1,5 ms per round-trip; di server berbeda/cloud bisa 5–20 ms.)</span>`}
+ $('#n1N').addEventListener('input',race);race()})();
+
+/* ================= 3. PREPARED ================= */
+(()=>{const CART=[[1,2],[6,1],[15,3],[12,4]];let stok={},fail=false,busy=false;const reset=()=>{stok={};PROD.forEach(p=>stok[p.id]=p.stok)};reset();
+ function tbl(hl){$('#ppTbl').innerHTML=`<table><tr><th>id</th><th>Produk</th><th>Qty</th><th>Stok DB</th></tr>${CART.map(([id,q])=>{const p=PROD.find(x=>x.id===id);return`<tr class="${hl===id?'hi':''}"><td>${id}</td><td>${esc(p.nama)}</td><td>${q}</td><td><b>${stok[id]}</b>${stok[id]!==p.stok?` <span style="color:#888">(awal ${p.stok})</span>`:''}</td></tr>`}).join('')}</table>`}
+ const mode=seg('ppSeg',v=>{setCode('ppCode',v==='bad'?'ppbad':'ppgood');reset();tbl();new QL($('#ppLog'));$('#ppQ').textContent=0;$('#ppT').textContent='0 ms'});
+ $('#ppFail').onclick=()=>{fail=!fail;$('#ppFail').textContent=fail?'✅ Stok normal':'💥 Simulasi stok kurang di item ke-3';toast(fail?'Item ke-3 (Lego) dibuat stoknya hanya 1':'Stok kembali normal');reset();if(fail)stok[15]=1;tbl()};
+ async function run(){if(busy)return;busy=true;reset();if(fail)stok[15]=1;tbl();const v=mode();const q=new QL($('#ppLog'));const st=()=>{$('#ppQ').textContent=q.n;$('#ppT').textContent=q.ms.toFixed(1)+' ms'};const snap={...stok};
+  if(v==='good'){q.add('START TRANSACTION',0,.3);q.add('PREPARE: UPDATE produk SET stok = stok - ? WHERE id = ? AND stok >= ?',0,QMS);st()}
+  let ok=true;
+  for(const[id,qty]of CART){if(v==='bad'){q.add('PREPARE: UPDATE produk SET stok = stok - ? WHERE id = ?',0,QMS,'c-err');st();await sleep(W(150))}
+   const enough=stok[id]>=qty;
+   if(v==='bad'){stok[id]-=qty;q.add(`EXECUTE (qty=${qty}, id=${id})  [autocommit]`,1,QMS+1.5);if(stok[id]<0)q.note(`⚠ stok produk #${id} menjadi MINUS (${stok[id]})!`,'c-err')}
+   else{if(enough){stok[id]-=qty;q.add(`EXECUTE (qty=${qty}, id=${id})  affected_rows=1`,1,QMS)}else{q.add(`EXECUTE (qty=${qty}, id=${id})  affected_rows=0`,0,QMS,'c-err');q.note(`✗ Stok produk #${id} tidak cukup → throw Exception`,'c-err');ok=false}}
+   tbl(id);st();await sleep(W(350));if(!ok)break}
+  if(v==='good'){if(ok){q.add('COMMIT',0,2);q.note('✓ Checkout berhasil, semua stok berkurang bersamaan','c-ok')}else{q.add('ROLLBACK',0,1);stok={...snap};tbl();q.note('↩ ROLLBACK: semua perubahan dibatalkan, stok kembali seperti semula','c-ok')}}
+  else q.note(fail?'⚠ Tanpa transaksi & pengecekan: stok minus, data tidak konsisten!':`Selesai, tetapi ${CART.length} kali prepare + ${CART.length} commit terpisah`,fail?'c-err':'c-warn');
+  st();busy=false}
+ $('#ppRun').onclick=run;setCode('ppCode','ppgood');tbl();if(PRINT)run()})();
+
+/* ================= 4. BULK ================= */
+(()=>{const S=[['A · satu per satu (autocommit)',n=>n*3,'#ff5d73',n=>n+' query + '+n+' commit'],['B · prepared + 1 transaksi',n=>n*.25+5,'#ffd166',n=>n+' execute + 1 commit'],['C · multi-row batch 500',n=>Math.ceil(n/500)*6+5,'#3ddc97',n=>Math.ceil(n/500)+' query']];let busy=false;
+ function draw(p){const n=+$('#bkN').value;$('#bkNV').textContent=n.toLocaleString('id-ID');const mx=S[0][1](n);
+  $('#bkRace').innerHTML=S.map((s,i)=>{const t=s[1](n);const w=p==null?Math.max(1.5,t/mx*100):Math.min(t/mx*100,p/mx*100);const done=p!=null&&p>=t;return`<div class="rrow"><span><b style="font-family:inherit;text-align:left">${s[0]}</b><br><span class="mut small">${s[3](n)}</span></span><div class="rbar"><i style="background:${s[2]};width:${w}%"></i></div><b>${p==null||done?(t>=1000?(t/1000).toFixed(2)+' s':t.toFixed(0)+' ms'):'…'}</b></div>`}).join('');
+  const a=S[0][1](n),c=S[2][1](n);$('#bkNote').innerHTML=`${n.toLocaleString('id-ID')} baris: strategi C <b>±${Math.round(a/c)}× lebih cepat</b> daripada A. <span class="mut">Estimasi model (InnoDB lokal): autocommit ±3 ms/baris, dalam transaksi ±0,25 ms/baris, multi-row ±6 ms per 500 baris.</span>`}
+ $('#bkN').addEventListener('input',()=>draw());
+ $('#bkGo').onclick=async()=>{if(busy)return;busy=true;const n=+$('#bkN').value;const mx=S[0][1](n);const D=4000;const t0=performance.now();await new Promise(r=>{(function f(t){const k=Math.min(1,(t-t0)/D);draw(k*mx);if(k<1)requestAnimationFrame(f);else r()})(t0)});busy=false};draw()})();
+
+/* ================= 5. PIVOT ================= */
+(()=>{let busy=false;const mode=seg('pvSeg',v=>{setCode('pvCode',v==='bad'?'pvbad':'pvgood');run()});
+ async function run(){if(busy)return;busy=true;const v=mode();const q=new QL($('#pvLog'));let it=0;const st=()=>{$('#pvQ').textContent=q.n;$('#pvI').textContent=it;$('#pvQ').style.color=q.n>3?'#ff7a90':'#3ddc97'};
+  const mhs=MHS.slice().sort((a,b)=>a.nama.localeCompare(b.nama));const out=$('#pvOut');
+  out.innerHTML=`<table><tr><th>Mahasiswa</th>${MK.map(k=>`<th>${k.kode}</th>`).join('')}<th>Rata-rata</th></tr>${mhs.map(m=>`<tr><td>${m.nama}</td>${MK.map(k=>`<td data-c="${m.nim}-${k.kode}"></td>`).join('')}<td data-r="${m.nim}"></td></tr>`).join('')}</table>`;
+  if(v==='bad'){q.add('SELECT nim, nama FROM mahasiswa',6);q.add('SELECT kode FROM matkul',4);$('#pvA').textContent='tidak ada';}
+  else{q.add('SELECT m.nim, m.nama, n.kode, n.nilai FROM mahasiswa m JOIN nilai n ON n.nim = m.nim ORDER BY m.nama',24,QMS+.3);q.note('PHP: $nilai[$nim][$kode] = $nilai → array 6 × 4','c-php');$('#pvA').textContent='[6][4]'}
+  st();
+  for(const m of mhs){let s=0,c=0;for(const k of MK){it++;const n=NIL.find(x=>x.nim===m.nim&&x.kode===k.kode).nilai;if(v==='bad'){q.add(`SELECT nilai FROM nilai WHERE nim='${m.nim}' AND kode='${k.kode}'`,1,QMS,'c-err')}
+    const td=$(`[data-c="${m.nim}-${k.kode}"]`,out);td.innerHTML=`${n} <span style="color:#888">${huruf(n)}</span>`;td.className='new hi';setTimeout(()=>td.classList.remove('hi'),PRINT?0:500);s+=n;c++;st();await sleep(W(v==='bad'?110:45))}
+   $(`[data-r="${m.nim}"]`,out).innerHTML=`<b>${(s/c).toFixed(1)}</b>`}
+  q.note(v==='bad'?`⚠ ${q.n} query untuk tabel 6×4. Untuk 40 mahasiswa × 8 matkul → 322 query!`:'✓ 1 query, berapa pun ukuran tabelnya',v==='bad'?'c-err':'c-ok');st();busy=false}
+ $('#pvRun').onclick=run;setCode('pvCode','pvgood');run()})();
+
+/* ================= 6. BUG ================= */
+(()=>{let busy=false;const mode=seg('bgSeg',v=>{setCode('bgCode',v==='bug'?'bgbug':'bgfix');$('#bgOut').innerHTML='';$('#bgVars').innerHTML='<span class="c-mut">// tekan ▶ Jalankan</span>';$('#bgMsg').innerHTML=''});
+ const kat=KAT;
+ async function run(){if(busy)return;busy=true;const v=mode();const out=$('#bgOut');out.innerHTML='';$('#bgMsg').innerHTML='';const V=t=>$('#bgVars').innerHTML=t;
+  let outerPtr=0,outerName=v==='bug'?'$result':'$resKat';
+  V(`<span class="k">${outerName}</span> → result kategori (6 baris), pointer = 0`);await sleep(W(700));
+  while(true){if(outerPtr>=kat.length){V(`<span class="k">${outerName}</span>->fetch_assoc() → <span class="v">NULL</span> (6 baris sudah dibaca) → loop selesai ✓`);break}
+   const k=kat[outerPtr++];out.insertAdjacentHTML('beforeend',`<h4 class="new">${k.nama}</h4>`);V(`iterasi: $kat = ['id' => ${k.id}, 'nama' => '${k.nama}']\n<span class="k">${outerName}</span> pointer = ${outerPtr}/6`);await sleep(W(600));
+   const jml=PROD.filter(p=>p.kategori_id===k.id).length;
+   if(v==='bug'){V(`<span style="color:#ff7a90">$result</span> = query COUNT(*) …  ← <b style="color:#ff7a90">MENIMPA result kategori!</b>\n$result sekarang berisi 1 baris (jml = ${jml})`);out.insertAdjacentHTML('beforeend',`<p class="new">${jml} produk</p>`);await sleep(W(900));
+    V(`kembali ke while: <span style="color:#ff7a90">$result->fetch_assoc()</span> membaca result COUNT yang sudah habis → <b>NULL</b>\n→ loop luar BERHENTI setelah 1 kategori! 🐛`);
+    $('#bgMsg').innerHTML='<div class="res-err">🐛 Hanya 1 dari 6 kategori yang tampil, padahal tidak ada pesan error! Bug seperti ini sulit dilacak.</div>';break}
+   else{V(`<span class="k">$resJml</span> = query COUNT(*) → jml = ${jml}\n<span class="k">$resKat</span> tetap utuh, pointer = ${outerPtr}/6 ✓`);out.insertAdjacentHTML('beforeend',`<p class="new">${jml} produk</p>`);await sleep(W(450))}}
+  if(v==='fix')$('#bgMsg').innerHTML='<div class="res-ok">✓ Semua 6 kategori tampil. Catatan: ini masih N+1 (7 query). Versi terbaik memakai 1 query JOIN + GROUP BY.</div>';busy=false}
+ $('#bgRun').onclick=run;setCode('bgCode','bgbug');$('#bgVars').innerHTML='<span class="c-mut">// tekan ▶ Jalankan langkah demi langkah</span>';if(PRINT)run()})();
+
+/* ================= 7. PAGE ================= */
+(()=>{let per=5,hal=1;const draw=()=>{const tot=PROD.length,th=Math.ceil(tot/per);hal=Math.min(hal,th);const off=(hal-1)*per;const rows=PROD.slice(off,off+per);
+  $('#pgUrl').textContent='daftar_produk.php?hal='+hal;
+  $('#pgOut').innerHTML=rows.map((r,i)=>`<div class="new">${off+i+1}. ${esc(r.nama)} - ${rp(r.harga)}</div>`).join('')+`<div class="pager mt2">${Array.from({length:th},(_,i)=>`<button class="${i+1===hal?'on':''}" data-h="${i+1}">${i+1}</button>`).join('')}</div><div style="color:#888;font-size:12px;margin-top:6px">Menampilkan ${off+1}–${off+rows.length} dari ${tot} produk · ${th} halaman</div>`;
+  $('#pgSql').innerHTML=`<span style="color:#6a7199">-- query 1</span><br>SELECT COUNT(*) FROM produk <span style="color:#6a7199">→ ${tot}</span><br><span style="color:#6a7199">-- query 2 ($hal=${hal}, $offset=(${hal}-1)×${per}=${off})</span><br>SELECT nama, harga FROM produk ORDER BY id <span style="color:#ffd27a">LIMIT ${per} OFFSET ${off}</span>`};
+ $('#pgOut').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(b){hal=+b.dataset.h;draw()}});seg('pgPer',v=>{per=+v;hal=1;draw()});draw()})();
+
+/* ================= QUIZ ================= */
+(()=>{const Q=[['Apa yang dimaksud masalah N+1 query?',['Query yang mengembalikan N+1 baris','1 query untuk data induk + 1 query tambahan untuk setiap baris induk','Query dengan N+1 kolom','Error saat loop melebihi batas'],1,'Jumlah query bertambah sesuai jumlah data. Solusinya JOIN atau WHERE IN.'],
+ ['Cara paling tepat menampilkan kategori beserta produknya…',['Query produk di dalam while kategori','1 query JOIN lalu kelompokkan ke array di PHP','Query setiap produk satu per satu','Menyimpan semua produk di session'],1,'JOIN mengambil semuanya sekaligus; PHP cukup mengelompokkan.'],
+ ['Di mana sebaiknya prepare() diletakkan saat UPDATE banyak baris?',['Di dalam loop','Di luar (sebelum) loop, lalu execute() di dalam loop','Di file terpisah','Tidak perlu prepare'],1,'Prepare sekali, execute berkali-kali, lebih cepat dan tetap aman.'],
+ ['Mengapa checkout banyak item perlu transaksi?',['Agar lebih cantik','Agar jika satu item gagal, semua perubahan bisa di-rollback','Agar query lebih pendek','Agar tidak perlu WHERE'],1,'Transaksi menjamin "semua atau tidak sama sekali" (atomicity).'],
+ ['Loop luar hanya tampil 1 kali karena…',['MySQL error','Variabel result query di dalam loop menimpa variabel result loop luar','fetch_assoc() rusak','Data hanya 1'],1,'Beri nama berbeda: $resKat, $resProd.'],
+ ['Untuk import 10.000 baris, strategi tercepat adalah…',['INSERT satu per satu tanpa transaksi','Multi-row INSERT per batch (mis. 500 baris/query)','SELECT dulu setiap baris','Membuka koneksi baru per baris'],1,'Lebih sedikit round-trip & commit = jauh lebih cepat.'],
+ ['Rumus OFFSET untuk halaman $hal dengan $per_hal data adalah…',['$hal * $per_hal','($hal - 1) * $per_hal','$per_hal - $hal','$hal + $per_hal'],1,'Halaman 1 → offset 0, halaman 2 → offset $per_hal, dst.'],
+ ['Menghitung jumlah produk per kategori paling efisien dengan…',['Loop PHP dan query COUNT tiap kategori','SELECT kategori_id, COUNT(*) … GROUP BY kategori_id','Mengambil semua produk lalu count() di JS','Tidak bisa'],1,'Biarkan database mengagregasi dalam 1 query.']];
+ let sc=0,an=0;const box=$('#quiz');function upd(){$('#qzScore').textContent=`${sc}/${Q.length}`;$('#qzRing').style.strokeDashoffset=314-314*sc/Q.length}
+ function r(){sc=0;an=0;upd();box.innerHTML=Q.map((q,i)=>`<div class="qq" data-q="${i}"><div class="qt"><span class="hl mono">${i+1}.</span> ${q[0]}</div><div class="qo">${q[1].map((o,j)=>`<button data-o="${j}">${String.fromCharCode(65+j)}. ${esc(o)}</button>`).join('')}</div><div class="qx">💡 ${q[3]}</div></div>`).join('')}
+ box.onclick=e=>{const b=e.target.closest('[data-o]');if(!b||b.disabled)return;const qq=b.closest('.qq'),i=+qq.dataset.q,j=+b.dataset.o;$$('button',qq).forEach(x=>x.disabled=true);const ok=j===Q[i][2];b.classList.add(ok?'right':'wrong');if(!ok)$$('button',qq)[Q[i][2]].classList.add('right');qq.classList.add('done');if(ok)sc++;an++;upd();if(an===Q.length)setTimeout(()=>toast(sc===Q.length?'🏆 Sempurna!':`Skor ${sc}/${Q.length}`),400)};
+ $('#qzReset').onclick=r;r()})();
+(()=>{let st={};try{st=JSON.parse(localStorage.getItem('pw1-p13-todo')||'{}')}catch(e){}$$('#todo input').forEach(c=>{c.checked=!!st[c.dataset.k];c.onchange=()=>{st[c.dataset.k]=c.checked;try{localStorage.setItem('pw1-p13-todo',JSON.stringify(st))}catch(e){}}})})();
+
+/* ================= NAV ================= */
+const slides=$$('.slide');let cur=-1;const hooks={};
+slides.forEach((s,n)=>{$$('.a',s).forEach((el,j)=>el.style.setProperty('--i',Math.min(j,12)));s.querySelector('.wrap').insertAdjacentHTML('beforeend',`<div class="pfoot"><span>Pemrograman Web I · Pertemuan 13 · Query MySQL di Dalam PHP Loop · Rizki Muliono, S.Kom, M.Kom · Teknik Informatika UMA</span><span>${n+1} / ${slides.length}</span></div>`)});
+const idxOf=x=>typeof x==='number'?x:Math.max(0,slides.findIndex(s=>s.id===x));
+function go(x){const n=Math.max(0,Math.min(slides.length-1,idxOf(x)));if(n===cur)return;slides.forEach((s,i)=>{s.classList.remove('active','in');s.classList.toggle('left',i<n)});const s=slides[n];s.classList.add('active');s.scrollTop=0;void s.offsetWidth;s.classList.add('in');cur=n;
+ $('#counter').textContent=`${n+1} / ${slides.length}`;$('#progBar').style.width=(n+1)/slides.length*100+'%';$('#prevBtn').disabled=n===0;$('#nextBtn').disabled=n===slides.length-1;$$('#tocList button').forEach((b,i)=>b.classList.toggle('on',i===n));
+ const h='#slide-'+(n+1);if(location.hash!==h){try{history.replaceState(null,'',h)}catch(e){}}if(hooks[s.id])hooks[s.id]()}
+$('#prevBtn').onclick=()=>go(cur-1);$('#nextBtn').onclick=()=>go(cur+1);
+$('#prog').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();go(Math.floor((e.clientX-r.left)/r.width*slides.length))};
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select'))return;if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(cur+1)}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(cur-1)}else if(e.key==='Escape')closeToc()});
+let tx=0,ty=0;$('#stage').addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+$('#stage').addEventListener('touchend',e=>{if(e.target.closest('.tblwrap,pre,input,.qlog,.htmlx'))return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>70&&Math.abs(dy)<45)go(cur+(dx<0?1:-1))},{passive:true});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const v=b.dataset.go;go(/^\d+$/.test(v)?+v:v)});
+$('#tocList').innerHTML=slides.map((s,i)=>`<button data-i="${i}"><span class="no">${String(i+1).padStart(2,'0')}</span>${esc(s.dataset.title)}</button>`).join('');
+$('#tocList').onclick=e=>{const b=e.target.closest('button');if(b){go(+b.dataset.i);closeToc()}};
+const closeToc=()=>{$('#toc').classList.remove('on');$('#scrim').classList.remove('on')};$('#tocBtn').onclick=()=>{$('#toc').classList.add('on');$('#scrim').classList.add('on')};$('#tocClose').onclick=closeToc;$('#scrim').onclick=closeToc;
+window.addEventListener('hashchange',()=>{const m=location.hash.match(/^#slide-(\d+)$/);if(m)go(+m[1]-1)});
+$('#agenda').innerHTML=slides.slice(2).map((s,i)=>`<button class="chip" data-go="${s.id}"><span class="k">${String(i+1).padStart(2,'0')}</span>${esc(s.dataset.title)}</button>`).join('');
+(()=>{const L=['while ($row = $result->fetch_assoc()) { … }','foreach ($grup as $kategori => $produk) { … }','$stmt->execute();  // di dalam loop, prepare di luar','$conn->begin_transaction();','LIMIT ? OFFSET ?'];const el=$('#typer');let i=0;(async()=>{if(PRINT){el.textContent=L[0];return}while(1){const t=L[i++%L.length];for(let k=1;k<=t.length;k++){el.textContent=t.slice(0,k);await sleep(32)}await sleep(1500);for(let k=t.length;k>=0;k-=2){el.textContent=t.slice(0,k);await sleep(10)}await sleep(200)}})()})();
+(()=>{let h='';for(let i=0;i<7;i++){h+=`<g opacity="${1-i*.1}"><rect x="${70+i*48}" y="${150+(i%2)*30}" width="40" height="22" rx="6" fill="rgba(255,93,115,.3)" stroke="#ff5d73"><animate attributeName="y" values="${150+(i%2)*30};${140+(i%2)*30};${150+(i%2)*30}" dur="${1.2+i*.2}s" repeatCount="indefinite"/></rect><text x="${90+i*48}" y="${165+(i%2)*30}" text-anchor="middle" fill="#fff" font-family="JetBrains Mono" font-size="10">Q${i+2}</text></g>`}$('#cvq').innerHTML=h})();
+hooks['s-n1']=()=>{};
+const m0=location.hash.match(/^#slide-(\d+)$/);go(m0?+m0[1]-1:0);
+</script>
+</body>
+</html>
